@@ -11,6 +11,9 @@ export default function DtForm(){
   const [apellido, setApellido] = useState('')
   const [dni, setDni] = useState('')
   const [edad, setEdad] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [tieneCuenta, setTieneCuenta] = useState(false)
 
   const [msg, setMsg] = useState<string>('')
   const [out, setOut] = useState<any>(null)
@@ -23,13 +26,15 @@ export default function DtForm(){
         setApellido(data.apellido || '')
         setDni(data.dni || '')
         setEdad(String(data.edad || ''))
+        setEmail(data.email || '')
+        setTieneCuenta(Boolean(data.email))
       }).catch(e=>setMsg(String(e)))
     }
   },[editingId])
 
   async function onSubmit(e: React.FormEvent){
     e.preventDefault(); setMsg(''); setOut(null)
-    const payload = { nombre: String(nombre).trim(), apellido: String(apellido).trim(), dni: String(dni).trim(), edad: String(edad).trim() }
+    const payload = { nombre: String(nombre).trim(), apellido: String(apellido).trim(), dni: String(dni).trim(), edad: String(edad).trim(), email: String(email).trim(), password: String(password).trim() }
     try{
       const url = editingId ? '/api/dts/' + editingId : '/api/dts'
       const method = editingId ? 'PUT' : 'POST'
@@ -37,7 +42,9 @@ export default function DtForm(){
       const data = await res.json()
       if(!res.ok) throw new Error(data.message || 'Error en el servidor')
       setOut(data)
-      if(!editingId){ setNombre(''); setApellido(''); setDni(''); setEdad('') }
+      setPassword('')
+      setTieneCuenta(Boolean(data.data?.email))
+      if(!editingId){ setNombre(''); setApellido(''); setDni(''); setEdad(''); setEmail('') }
     }catch(err:any){ setMsg(err.message || String(err)) }
   }
 
@@ -68,6 +75,18 @@ export default function DtForm(){
             <input className="input" name="edad" required value={edad} onChange={e=>setEdad(e.target.value)} />
           </label>
         </div>
+
+        <div className="grid grid-2">
+          <label className="form__label">
+            <span className="label__title">Email de la cuenta</span>
+            <input className="input" type="email" name="email" autoComplete="off" required={!editingId || tieneCuenta || Boolean(password)} value={email} onChange={e=>setEmail(e.target.value)} />
+          </label>
+          <label className="form__label">
+            <span className="label__title">{editingId && tieneCuenta ? 'Contraseña nueva (vacía = no cambia)' : 'Contraseña inicial'}</span>
+            <input className="input" type="password" name="password" autoComplete="new-password" minLength={6} required={!editingId || (!tieneCuenta && Boolean(email))} value={password} onChange={e=>setPassword(e.target.value)} />
+          </label>
+        </div>
+        {editingId && !tieneCuenta && <p className="form__hint">Este DT no tiene cuenta para iniciar sesión. Completá email y contraseña si querés crearle una.</p>}
 
         <div style={{display:'flex',gap:8}}>
           <button className="btn btn--primary" type="submit">{editingId ? 'Guardar' : 'Crear'}</button>

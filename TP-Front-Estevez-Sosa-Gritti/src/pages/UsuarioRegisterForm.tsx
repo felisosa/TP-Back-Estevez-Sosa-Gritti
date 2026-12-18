@@ -2,13 +2,10 @@ import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/auth-form.scss'
 
-type Rol = 'jugador' | 'dt'
-
 export default function UsuarioRegisterForm() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [rol, setRol] = useState<Rol>('jugador')
   const [nombre, setNombre] = useState('')
   const [apellido, setApellido] = useState('')
   const [dni, setDni] = useState('')
@@ -24,19 +21,16 @@ export default function UsuarioRegisterForm() {
     setMsg('')
     setOut(null)
 
-    const payloadBase = {
+    const payload = {
       email: String(email).trim(),
       password: String(password).trim(),
-      rol,
       nombre: String(nombre).trim(),
       apellido: String(apellido).trim(),
       dni: String(dni).trim(),
       edad: Number(edad),
+      numero: Number(numero),
+      posicion: String(posicion).trim(),
     }
-
-    const payload = rol === 'jugador'
-      ? { ...payloadBase, numero: Number(numero), posicion: String(posicion).trim() }
-      : payloadBase
 
     try {
       const res = await fetch('/api/auth/register', {
@@ -57,7 +51,8 @@ export default function UsuarioRegisterForm() {
 
   return (
     <div className="container">
-      <h2 className="page-title">Registro de Usuario</h2>
+      <h2 className="page-title">Registro de Jugador</h2>
+      <p className="form__hint" style={{ marginBottom: '1rem' }}>¿Sos director técnico? Tu cuenta la crea el administrador.</p>
 
       <form onSubmit={onSubmit} className="form">
         <div className="grid grid-2">
@@ -69,17 +64,6 @@ export default function UsuarioRegisterForm() {
             <span className="label__title">Password</span>
             <input className="input" type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} />
           </label>
-        </div>
-
-        <div className="grid grid-2">
-          <label className="form__label">
-            <span className="label__title">Rol</span>
-            <select className="input" value={rol} onChange={e => setRol(e.target.value as Rol)}>
-              <option value="jugador">jugador</option>
-              <option value="dt">dt</option>
-            </select>
-          </label>
-          <div />
         </div>
 
         <div className="grid grid-2">
@@ -104,18 +88,16 @@ export default function UsuarioRegisterForm() {
           </label>
         </div>
 
-        {rol === 'jugador' && (
-          <div className="grid grid-2">
-            <label className="form__label">
-              <span className="label__title">Numero</span>
-              <input className="input" type="number" min={1} required value={numero} onChange={e => setNumero(e.target.value)} />
-            </label>
-            <label className="form__label">
-              <span className="label__title">Posicion</span>
-              <input className="input" required value={posicion} onChange={e => setPosicion(e.target.value)} />
-            </label>
-          </div>
-        )}
+        <div className="grid grid-2">
+          <label className="form__label">
+            <span className="label__title">Numero</span>
+            <input className="input" type="number" min={1} required value={numero} onChange={e => setNumero(e.target.value)} />
+          </label>
+          <label className="form__label">
+            <span className="label__title">Posicion</span>
+            <input className="input" required value={posicion} onChange={e => setPosicion(e.target.value)} />
+          </label>
+        </div>
 
         <div className="form__actions">
           <button className="btn btn--primary" type="submit">Registrar</button>

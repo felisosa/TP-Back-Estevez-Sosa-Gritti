@@ -6,6 +6,7 @@ import { Dt } from '../Dt/dt.entity.js'
 export enum Rol {
   JUGADOR = 'jugador',
   DT = 'dt',
+  ADMIN = 'admin', // sin perfil: no tiene jugador ni dt asociado
 }
 
 @Entity()

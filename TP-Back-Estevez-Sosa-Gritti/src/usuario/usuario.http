@@ -5,7 +5,6 @@ Content-Type:application/json
 {
     "email": "jugador1@mail.com",
     "password": "123456",
-    "rol": "jugador",
     "nombre": "Lionel",
     "apellido": "Messi",
     "dni": "40111222",
@@ -14,19 +13,8 @@ Content-Type:application/json
     "posicion": "delantero"
 }
 
-### registrar usuario dt
-POST http://localhost:3000/api/auth/register
-Content-Type:application/json
-
-{
-    "email": "dt1@mail.com",
-    "password": "123456",
-    "rol": "dt",
-    "nombre": "Marcelo",
-    "apellido": "Gallardo",
-    "dni": "30555111",
-    "edad": 48
-}
+### las cuentas de DT las crea un admin: ver src/Dt/dt.http
+### los admin se crean con: pnpm crear-admin
 
 ### login usuario
 POST http://localhost:3000/api/auth/login

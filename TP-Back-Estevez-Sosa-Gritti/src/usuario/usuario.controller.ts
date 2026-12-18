@@ -4,7 +4,6 @@ import jwt from 'jsonwebtoken'
 import { orm } from '../shared/db/orm.js'
 import { Usuario, Rol } from './usuario.entity.js'
 import { Jugador } from '../jugador/jugador.entity.js'
-import { Dt } from '../Dt/dt.entity.js'
 import { usuarioRepository } from './usuario.repository.js'
 import { JWT_SECRET } from '../config.js'
 import { readAuthTokenFromCookies } from '../shared/middleware/auth.middleware.js'
@@ -12,19 +11,16 @@ import { readAuthTokenFromCookies } from '../shared/middleware/auth.middleware.j
 export async function register(req: Request, res: Response): Promise<void> {
   const { email, password, rol, nombre, apellido, dni, edad, numero, posicion } = req.body
 
+  // El registro público solo crea jugadores: los DT los da de alta un admin (POST /api/dts)
+  // y los admin se crean con el comando `pnpm crear-admin`.
+  if (rol !== undefined && rol !== Rol.JUGADOR) {
+    res.status(403).json({ message: 'El registro es solo para jugadores. Las cuentas de DT las crea un administrador.' })
+    return
+  }
+
   // Validaciones básicas
-  if (!email || !password || !rol || !nombre || !apellido || !dni || !edad) {
-    res.status(400).json({ message: 'Faltan campos obligatorios: email, password, rol, nombre, apellido, dni, edad' })
-    return
-  }
-
-  if (!Object.values(Rol).includes(rol)) {
-    res.status(400).json({ message: 'El rol debe ser "jugador" o "dt"' })
-    return
-  }
-
-  if (rol === Rol.JUGADOR && (!numero || !posicion)) {
-    res.status(400).json({ message: 'Para rol jugador se requiere numero y posicion' })
+  if (!email || !password || !nombre || !apellido || !dni || !edad || !numero || !posicion) {
+    res.status(400).json({ message: 'Faltan campos obligatorios: email, password, nombre, apellido, dni, edad, numero, posicion' })
     return
   }
 
@@ -38,29 +34,20 @@ export async function register(req: Request, res: Response): Promise<void> {
     const fork = orm.em.fork()
     const hashedPassword = await bcrypt.hash(password, 10)
 
-    // Crear el perfil según el rol
-    let jugador: Jugador | undefined
-    let dt: Dt | undefined
-
-    if (rol === Rol.JUGADOR) {
-      jugador = fork.create(Jugador, { nombre, apellido, dni, edad, numero, posicion })
-    } else {
-      dt = fork.create(Dt, { nombre, apellido, dni, edad })
-    }
+    const jugador = fork.create(Jugador, { nombre, apellido, dni, edad, numero, posicion })
 
     // Crear el usuario vinculado al perfil
     const usuario = fork.create(Usuario, {
       email,
       password: hashedPassword,
-      rol,
-      ...(jugador ? { jugador } : {}),
-      ...(dt ? { dt } : {}),
+      rol: Rol.JUGADOR,
+      jugador,
     })
 
     await fork.persistAndFlush(usuario)
 
     const token = jwt.sign(
-      { id: usuario.id, email: usuario.email, rol: usuario.rol, jugadorId: jugador?.id, dtId: dt?.id },
+      { id: usuario.id, email: usuario.email, rol: usuario.rol, jugadorId: jugador.id },
       JWT_SECRET,
       { expiresIn: '1h' }
     )
@@ -78,14 +65,14 @@ export async function register(req: Request, res: Response): Promise<void> {
         id: usuario.id,
         email: usuario.email,
         rol: usuario.rol,
-        perfil: jugador ?? dt,
+        perfil: jugador,
       },
     })
     return
   } catch (error: any) {
     // DNI duplicado u otro constraint de la BD
     if (error?.code === 'ER_DUP_ENTRY') {
-      res.status(409).json({ message: 'Ya existe un jugador/DT con ese DNI' })
+      res.status(409).json({ message: 'Ya existe un jugador con ese DNI' })
       return
     }
     res.status(500).json({ message: 'Error al registrar usuario', error })
@@ -169,6 +156,7 @@ export async function session(req: Request, res: Response): Promise<void> {
       id: number
       email: string
       rol: string
+      jugadorId?: number
     }
 
     res.status(200).json({
@@ -177,6 +165,7 @@ export async function session(req: Request, res: Response): Promise<void> {
         id: payload.id,
         email: payload.email,
         rol: payload.rol,
+        jugadorId: payload.jugadorId,
       },
     })
     return

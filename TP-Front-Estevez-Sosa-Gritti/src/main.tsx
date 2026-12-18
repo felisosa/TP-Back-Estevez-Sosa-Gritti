@@ -20,10 +20,12 @@ import ContratoForm from './pages/ContratoForm'
 import ContratoList from './pages/ContratoList'
 import UsuarioRegisterForm from './pages/UsuarioRegisterForm'
 import UsuarioLoginForm from './pages/UsuarioLoginForm'
-import { checkAuthSession, clearAuthToken } from './auth.js'
+import { getSession, clearAuthToken, type Rol, type SessionUser } from './auth'
+import { SessionContext, useSession } from './session'
 import './styles/global.scss'
 
 function Layout({ authenticated }: { authenticated: boolean }){
+  const { puedeEditar, esAdmin } = useSession()
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
@@ -36,17 +38,35 @@ function Layout({ authenticated }: { authenticated: boolean }){
     window.location.href = '/auth/login'
   }
 
+  // quien puede cargar datos entra directo a los formularios; el jugador, a los listados
+  const menu = puedeEditar
+    ? [
+        { to: '/lesiones/nueva', texto: 'Nueva Lesión' },
+        { to: '/tipos-lesion/nuevo', texto: 'Nuevo Tipo de Lesión' },
+        { to: '/jugadores/nuevo', texto: 'Nuevo Jugador' },
+        { to: '/equipos/nuevo', texto: 'Nuevo Equipo' },
+        { to: '/estadisticas-jugador/nuevo', texto: 'Nueva Estadística' },
+        { to: '/partidos/nuevo', texto: 'Nuevo Partido' },
+        esAdmin ? { to: '/dts/nuevo', texto: 'Nuevo DT' } : { to: '/dts', texto: 'DTs' },
+        { to: '/contratos/nuevo', texto: 'Nuevo Contrato' },
+      ]
+    : [
+        { to: '/lesiones', texto: 'Lesiones' },
+        { to: '/tipos-lesion', texto: 'Tipos de Lesión' },
+        { to: '/jugadores', texto: 'Jugadores' },
+        { to: '/equipos', texto: 'Equipos' },
+        { to: '/estadisticas-jugador', texto: 'Estadísticas' },
+        { to: '/partidos', texto: 'Partidos' },
+        { to: '/dts', texto: 'DTs' },
+        { to: '/contratos', texto: 'Contratos' },
+      ]
+
   const NavLinks = authenticated
     ? (
       <>
-        <Link to="/lesiones/nueva" className="nav__link" onClick={()=>setOpen(false)}>Nueva Lesión</Link>
-        <Link to="/tipos-lesion/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nuevo Tipo de Lesión</Link>
-        <Link to="/jugadores/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nuevo Jugador</Link>
-        <Link to="/equipos/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nuevo Equipo</Link>
-        <Link to="/estadisticas-jugador/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nueva Estadística</Link>
-        <Link to="/partidos/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nuevo Partido</Link>
-        <Link to="/dts/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nuevo DT</Link>
-        <Link to="/contratos/nuevo" className="nav__link" onClick={()=>setOpen(false)}>Nuevo Contrato</Link>
+        {menu.map(m => (
+          <Link key={m.to} to={m.to} className="nav__link" onClick={()=>setOpen(false)}>{m.texto}</Link>
+        ))}
         <button
           className="nav__link"
           onClick={() => {
@@ -101,32 +121,37 @@ function Home() {
 }
 
 /*login y registro */
-function ProtectedShell({ children }: { children: React.ReactNode }) {
-  const [authenticated, setAuthenticated] = useState<boolean | null>(null)
+function ProtectedShell({ children, roles }: { children: React.ReactNode; roles?: Rol[] }) {
+  // undefined = todavía no respondió el back; null = sin sesión
+  const [user, setUser] = useState<SessionUser | null | undefined>(undefined)
 
   useEffect(() => {
     let mounted = true
-    checkAuthSession().then((isAuthenticated) => {
-      if (mounted) setAuthenticated(isAuthenticated)
+    getSession().then((sessionUser) => {
+      if (mounted) setUser(sessionUser)
     })
     return () => {
       mounted = false
     }
   }, [])
 
-  if (authenticated === null) {
+  if (user === undefined) {
     return null
   }
 
-  if (!authenticated) {
+  if (!user) {
     return <Navigate to="/auth/login" replace />
   }
 
+  if (roles && !roles.includes(user.rol)) {
+    return <Navigate to="/" replace />
+  }
+
   return (
-    <>
+    <SessionContext.Provider value={user}>
       <Layout authenticated={true} />
       {children}
-    </>
+    </SessionContext.Provider>
   )
 }
 
@@ -135,8 +160,8 @@ function PublicShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    checkAuthSession().then((isAuthenticated) => {
-      if (mounted) setAuthenticated(isAuthenticated)
+    getSession().then((sessionUser) => {
+      if (mounted) setAuthenticated(sessionUser !== null)
     })
     return () => {
       mounted = false
@@ -161,40 +186,43 @@ function PublicShell({ children }: { children: React.ReactNode }) {
 
 /* ------------------------------------------------------------------------- */
 
+const EDITORES: Rol[] = ['dt', 'admin']
+const SOLO_ADMIN: Rol[] = ['admin']
+
 const router = createBrowserRouter([
   { path: '/', element: <ProtectedShell><Home/></ProtectedShell> },
   { path: '/lesiones', element: <ProtectedShell><LesionList/></ProtectedShell> },
-  { path: '/lesiones/nueva', element: <ProtectedShell><LesionForm/></ProtectedShell> },
-  { path: '/lesiones/editar/:id', element: <ProtectedShell><LesionForm/></ProtectedShell> },
+  { path: '/lesiones/nueva', element: <ProtectedShell roles={EDITORES}><LesionForm/></ProtectedShell> },
+  { path: '/lesiones/editar/:id', element: <ProtectedShell roles={EDITORES}><LesionForm/></ProtectedShell> },
 
   { path: '/tipos-lesion', element: <ProtectedShell><TipoLesionList/></ProtectedShell> },
-  { path: '/tipos-lesion/nuevo', element: <ProtectedShell><TipoLesionForm/></ProtectedShell> },
-  { path: '/tipos-lesion/editar/:id', element: <ProtectedShell><TipoLesionForm/></ProtectedShell> },
+  { path: '/tipos-lesion/nuevo', element: <ProtectedShell roles={EDITORES}><TipoLesionForm/></ProtectedShell> },
+  { path: '/tipos-lesion/editar/:id', element: <ProtectedShell roles={EDITORES}><TipoLesionForm/></ProtectedShell> },
 
   { path: '/jugadores', element: <ProtectedShell><JugadorList/></ProtectedShell> },
-  { path: '/jugadores/nuevo', element: <ProtectedShell><JugadorForm/></ProtectedShell> },
-  { path: '/jugadores/editar/:id', element: <ProtectedShell><JugadorForm/></ProtectedShell> },
+  { path: '/jugadores/nuevo', element: <ProtectedShell roles={EDITORES}><JugadorForm/></ProtectedShell> },
+  { path: '/jugadores/editar/:id', element: <ProtectedShell roles={EDITORES}><JugadorForm/></ProtectedShell> },
   { path: '/jugadores/ficha/:id', element: <ProtectedShell><JugadorFicha/></ProtectedShell> },
 
   { path: '/equipos', element: <ProtectedShell><EquipoList/></ProtectedShell> },
-  { path: '/equipos/nuevo', element: <ProtectedShell><EquipoForm/></ProtectedShell> },
-  { path: '/equipos/editar/:id', element: <ProtectedShell><EquipoForm/></ProtectedShell> },
+  { path: '/equipos/nuevo', element: <ProtectedShell roles={EDITORES}><EquipoForm/></ProtectedShell> },
+  { path: '/equipos/editar/:id', element: <ProtectedShell roles={EDITORES}><EquipoForm/></ProtectedShell> },
 
   { path: '/estadisticas-jugador', element: <ProtectedShell><EstadisticaJugadorList/></ProtectedShell> },
-  { path: '/estadisticas-jugador/nuevo', element: <ProtectedShell><EstadisticaJugadorForm/></ProtectedShell> },
-  { path: '/estadisticas-jugador/editar/:id', element: <ProtectedShell><EstadisticaJugadorForm/></ProtectedShell> },
+  { path: '/estadisticas-jugador/nuevo', element: <ProtectedShell roles={EDITORES}><EstadisticaJugadorForm/></ProtectedShell> },
+  { path: '/estadisticas-jugador/editar/:id', element: <ProtectedShell roles={EDITORES}><EstadisticaJugadorForm/></ProtectedShell> },
 
   { path: '/partidos', element: <ProtectedShell><PartidoList/></ProtectedShell> },
-  { path: '/partidos/nuevo', element: <ProtectedShell><PartidoForm/></ProtectedShell> },
-  { path: '/partidos/editar/:id', element: <ProtectedShell><PartidoForm/></ProtectedShell> },
+  { path: '/partidos/nuevo', element: <ProtectedShell roles={EDITORES}><PartidoForm/></ProtectedShell> },
+  { path: '/partidos/editar/:id', element: <ProtectedShell roles={EDITORES}><PartidoForm/></ProtectedShell> },
 
   { path: '/dts', element: <ProtectedShell><DtList/></ProtectedShell> },
-  { path: '/dts/nuevo', element: <ProtectedShell><DtForm/></ProtectedShell> },
-  { path: '/dts/editar/:id', element: <ProtectedShell><DtForm/></ProtectedShell> },
+  { path: '/dts/nuevo', element: <ProtectedShell roles={SOLO_ADMIN}><DtForm/></ProtectedShell> },
+  { path: '/dts/editar/:id', element: <ProtectedShell roles={SOLO_ADMIN}><DtForm/></ProtectedShell> },
 
   { path: '/contratos', element: <ProtectedShell><ContratoList/></ProtectedShell> },
-  { path: '/contratos/nuevo', element: <ProtectedShell><ContratoForm/></ProtectedShell> },
-  { path: '/contratos/editar/:id', element: <ProtectedShell><ContratoForm/></ProtectedShell> },
+  { path: '/contratos/nuevo', element: <ProtectedShell roles={EDITORES}><ContratoForm/></ProtectedShell> },
+  { path: '/contratos/editar/:id', element: <ProtectedShell roles={EDITORES}><ContratoForm/></ProtectedShell> },
 
   { path: '/auth/register', element: <PublicShell><UsuarioRegisterForm/></PublicShell> },
   { path: '/auth/login', element: <PublicShell><UsuarioLoginForm/></PublicShell> },

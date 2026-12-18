@@ -10,7 +10,7 @@ const asyncHandler = (fn: any): RequestHandler => (req, res, next) => {
 
 equipoRouter.get('/', asyncHandler(findAll))
 equipoRouter.get('/:id', asyncHandler(findOne))
-equipoRouter.post('/', soloRol('dt'), sanitizeEquipoInput as RequestHandler, asyncHandler(add))
-equipoRouter.put('/:id', soloRol('dt'), sanitizeEquipoInput as RequestHandler, asyncHandler(update))
-equipoRouter.patch('/:id', soloRol('dt'), sanitizeEquipoInput as RequestHandler, asyncHandler(update))
-equipoRouter.delete('/:id', soloRol('dt'), asyncHandler(remove))
+equipoRouter.post('/', soloRol('dt', 'admin'), sanitizeEquipoInput as RequestHandler, asyncHandler(add))
+equipoRouter.put('/:id', soloRol('dt', 'admin'), sanitizeEquipoInput as RequestHandler, asyncHandler(update))
+equipoRouter.patch('/:id', soloRol('dt', 'admin'), sanitizeEquipoInput as RequestHandler, asyncHandler(update))
+equipoRouter.delete('/:id', soloRol('dt', 'admin'), asyncHandler(remove))

@@ -1,6 +1,9 @@
 import { Request, Response, NextFunction } from "express"
 import { orm } from "../shared/db/orm.js";
 import { Equipo } from "./equipo.entity.js"
+import { Partido } from "../partido/partido.entity.js"
+import { Contrato } from "../contrato/contrato.entity.js"
+import { describirAsociados } from "../shared/asociados.js"
 const em= orm.em
 
 function sanitizeEquipoInput(req: Request, res: Response, next: NextFunction){
@@ -83,6 +86,14 @@ async function remove(req:Request, res:Response): Promise<void> {
             if (!equipo) {
                 res.status(404).json({ message: 'Equipo no encontrado' })
                 return;
+            }
+            const asociados = describirAsociados([
+                { cantidad: await em.count(Partido, { equipo: id }), singular: 'partido', plural: 'partidos' },
+                { cantidad: await em.count(Contrato, { equipo: id }), singular: 'contrato', plural: 'contratos' },
+            ])
+            if (asociados) {
+                res.status(409).json({ message: `No se puede eliminar este equipo porque tiene ${asociados}` })
+                return
             }
             await em.removeAndFlush(equipo)
             res.status(200).json({ message: 'Equipo eliminado' })

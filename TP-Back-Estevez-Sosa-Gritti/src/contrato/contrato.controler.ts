@@ -4,8 +4,16 @@ import { orm } from "../shared/db/orm.js";
 import { Dt } from "../Dt/dt.entity.js";
 import { Jugador } from "../jugador/jugador.entity.js";
 import { Equipo } from "../equipo/equipo.entity.js";
+import { wrap } from "@mikro-orm/core";
+import { sinDni } from "../shared/sinDni.js";
 
 const em = orm.em
+
+// El contrato trae al DT completo: a un jugador se le manda sin el DNI
+function paraRespuesta(contrato: Contrato, req: Request) {
+    if (req.user?.rol !== 'jugador') return contrato
+    return { ...wrap(contrato).toObject(), dt: sinDni(contrato.dt) }
+}
 
 function sanitizeContratoInput(req: Request, res: Response, next: NextFunction){
     req.body.sanitizedInput={
@@ -42,16 +50,20 @@ function resolveRelations(input: any) {
 async function findAll(req:Request, res:Response): Promise<void> {
     try {
         // Allow optional filtering by jugador via query string: /api/contrato?jugador=3
-        // (ignorado si el usuario logueado es un jugador: ese siempre queda forzado a ver solo lo suyo)
+        // (un jugador solo puede pedir lo suyo: sin filtro recibe sus datos, y con el id de otro, un 403)
         const { jugador } = req.query
         const where: any = {}
         if (req.user?.rol === 'jugador') {
+            if (jugador && Number(jugador) !== req.user.jugadorId) {
+                res.status(403).json({ message: 'No tenés permiso para ver los datos de otro jugador' })
+                return
+            }
             where.jugador = req.user.jugadorId
         } else if (jugador) {
             where.jugador = Number(jugador)
         }
         const contratos = await em.find(Contrato, where, { populate: ['dt', 'jugador', 'equipo'] })
-        res.status(200).json({message: 'Contratos', data: contratos})
+        res.status(200).json({message: 'Contratos', data: contratos.map(c => paraRespuesta(c, req))})
     } catch (error:any) {
         res.status(500).json({message: error.message})
     }
@@ -64,7 +76,7 @@ async function findOne(req:Request,res:Response): Promise<void> {
             res.status(403).json({message: 'No tenés permiso para ver este contrato'})
             return
         }
-        res.status(200).json({message: 'Contrato encontrado', data: contrato})
+        res.status(200).json({message: 'Contrato encontrado', data: paraRespuesta(contrato, req)})
     } catch (error:any) {
         if (error.name==='NotFoundError'){
             res.status(404).json({message: 'Contrato no encontrado'});

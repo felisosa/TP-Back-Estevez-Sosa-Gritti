@@ -1,12 +1,17 @@
-export async function checkAuthSession(): Promise<boolean> {
+export type Rol = 'jugador' | 'dt' | 'admin'
+export type SessionUser = { id: number; email: string; rol: Rol; jugadorId?: number }
+
+export async function getSession(): Promise<SessionUser | null> {
   try {
     const res = await fetch('/api/auth/session', {
       method: 'GET',
       credentials: 'include',
     })
-    return res.ok
+    if (!res.ok) return null
+    const data = await res.json()
+    return data.user ?? null
   } catch {
-    return false
+    return null
   }
 }
 

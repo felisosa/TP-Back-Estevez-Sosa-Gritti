@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/lesion-form.scss'
 import RowActions from '../components/RowActions'
+import { useSession } from '../session'
 
 export default function LesionList(){
+  const { puedeEditar } = useSession()
   const [items, setItems] = useState<any[]>([])
   const [msg, setMsg] = useState<string>('')
 
@@ -22,14 +24,14 @@ export default function LesionList(){
   return (
     <div className="container">
       <h2 className="page-title">Lesiones</h2>
-      <div style={{marginBottom:12}}>
+      {puedeEditar && <div style={{marginBottom:12}}>
         <Link to="/lesiones/nueva" className="btn btn--primary">Nueva Lesión</Link>
-      </div>
+      </div>}
       {msg && <p className="form__error">{msg}</p>}
       <div className="table-wrapper">
       <table className="table">
         <thead>
-          <tr><th>ID</th><th>Código</th><th>Descripción</th><th>Inicio</th><th>Fin</th><th>Acciones</th></tr>
+          <tr><th>ID</th><th>Código</th><th>Descripción</th><th>Inicio</th><th>Fin</th>{puedeEditar && <th>Acciones</th>}</tr>
         </thead>
         <tbody>
           {items.map(it => (
@@ -39,9 +41,9 @@ export default function LesionList(){
               <td>{it.descLesion}</td>
               <td>{it.fechaInicio}</td>
               <td>{it.fechaFin || '—'}</td>
-              <td>
+              {puedeEditar && <td>
                 <RowActions editUrl={`/lesiones/editar/${it.id}`} onDelete={async ()=>{ if(!confirm('Eliminar lesión #' + it.id + '?')) return; const res = await fetch('/api/lesiones/' + it.id, { method: 'DELETE' }); if(!res.ok){ const d=await res.json().catch(()=>({})); setMsg(d.message||'Error al eliminar'); return } ; load() }} />
-              </td>
+              </td>}
             </tr>
           ))}
         </tbody>

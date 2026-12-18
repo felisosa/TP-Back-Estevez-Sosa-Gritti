@@ -6,7 +6,7 @@ GET http://localhost:3000/api/dts
 GET http://localhost:3000/api/dts/a02b91bc-3769-4221-beb1-d7a3aeba7dad
 
 
-### crear equipo  
+### crear dt con su cuenta (requiere sesión de admin)
 POST http://localhost:3000/api/dts
 Content-Type:application/json
 
@@ -14,8 +14,9 @@ Content-Type:application/json
     "nombre": "Pep",
     "apellido": "Guardiola",
     "dni":"30432345",
-    "edad": "55"
-   
+    "edad": "55",
+    "email": "dt1@mail.com",
+    "password": "123456"
 }
 
 ### modificar un equipo

@@ -5,7 +5,7 @@ import { JWT_SECRET } from '../../config.js'
 export interface JwtPayload {
   id: number
   email: string
-  rol: 'jugador' | 'dt'
+  rol: 'jugador' | 'dt' | 'admin'
   jugadorId?: number
   dtId?: number
 }

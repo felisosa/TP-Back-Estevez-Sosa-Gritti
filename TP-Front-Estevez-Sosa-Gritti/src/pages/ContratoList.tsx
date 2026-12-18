@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/contrato-form.scss'
 import RowActions from '../components/RowActions'
+import { useSession } from '../session'
 
 export default function ContratoList(){
+  const { puedeEditar } = useSession()
   const [items, setItems] = useState<any[]>([])
   const [msg, setMsg] = useState<string>('')
 
@@ -26,14 +28,14 @@ export default function ContratoList(){
   return (
     <div className="container">
       <h2 className="page-title">Contratos</h2>
-      <div style={{marginBottom:12}}>
+      {puedeEditar && <div style={{marginBottom:12}}>
         <Link to="/contratos/nuevo" className="btn btn--primary">Nuevo Contrato</Link>
-      </div>
+      </div>}
       {msg && <p className="form__error">{msg}</p>}
       <div className="table-wrapper">
       <table className="table">
         <thead>
-          <tr><th>ID</th><th>Código</th><th>Jugador</th><th>DT</th><th>Equipo</th><th>Inicio</th><th>Fin</th><th>Fin real</th><th>Acciones</th></tr>
+          <tr><th>ID</th><th>Código</th><th>Jugador</th><th>DT</th><th>Equipo</th><th>Inicio</th><th>Fin</th><th>Fin real</th>{puedeEditar && <th>Acciones</th>}</tr>
         </thead>
         <tbody>
           {items.map(it => (
@@ -46,9 +48,9 @@ export default function ContratoList(){
               <td>{it.fechaIni}</td>
               <td>{it.fechaFin}</td>
               <td>{it.fechaRealFin || '—'}</td>
-              <td>
+              {puedeEditar && <td>
                 <RowActions editUrl={`/contratos/editar/${it.id}`} onDelete={()=>doDelete(it.id)} />
-              </td>
+              </td>}
             </tr>
           ))}
         </tbody>

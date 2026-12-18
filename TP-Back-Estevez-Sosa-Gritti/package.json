@@ -8,6 +8,7 @@
     "clean": "node -e \"const fs=require('fs');['dist','tsconfig.tsbuildinfo'].forEach(p=>{try{fs.rmSync(p,{recursive:true,force:true})}catch{}})\"",
     "prestart:dev": "pnpm run clean",
     "build": "tsc -p ./tsconfig.json",
+    "crear-admin": "tsc -p ./tsconfig.json --incremental false && node ./dist/scripts/crearAdmin.js",
     "start:dev": "tsc-watch --noClear -p ./tsconfig.json --onSuccess \"node ./dist/app.js\""
   },
   "keywords": [],

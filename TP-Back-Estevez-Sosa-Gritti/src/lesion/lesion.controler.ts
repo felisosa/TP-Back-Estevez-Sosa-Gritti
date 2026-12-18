@@ -27,10 +27,14 @@ function sanitizeLesionInput(req: Request, res: Response, next: NextFunction){
 async function findAll(req:Request, res:Response) {
    try {
     // Allow optional filtering by jugador via query string: /api/lesiones?jugador=3
-    // (ignorado si el usuario logueado es un jugador: ese siempre queda forzado a ver solo lo suyo)
+    // (un jugador solo puede pedir lo suyo: sin filtro recibe sus datos, y con el id de otro, un 403)
     const { jugador } = req.query
     const where: any = {}
     if (req.user?.rol === 'jugador') {
+      if (jugador && Number(jugador) !== req.user.jugadorId) {
+        res.status(403).json({ message: 'No tenés permiso para ver los datos de otro jugador' })
+        return
+      }
       where.jugador = req.user.jugadorId
     } else if (jugador) {
         where.jugador = Number(jugador)

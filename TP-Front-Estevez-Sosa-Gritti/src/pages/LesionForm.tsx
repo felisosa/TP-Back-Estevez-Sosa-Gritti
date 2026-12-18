@@ -53,7 +53,7 @@ export default function LesionForm(){
       cdLesion: String(cdLesion||'').trim(),
       descLesion: String(descLesion||'').trim(),
       fechaInicio: String(fechaInicio||'').trim(),
-      fechaFin: String(fechaFin||'').trim() || undefined,
+      fechaFin: String(fechaFin||'').trim() || null, // null y no undefined: así vaciar el campo también se guarda
       jugador: Number(jugadorId||0),
       tipoLesion: Number(tipoLesionId||0),
     }

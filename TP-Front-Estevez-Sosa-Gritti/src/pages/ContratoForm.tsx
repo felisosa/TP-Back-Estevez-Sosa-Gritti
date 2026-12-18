@@ -54,7 +54,7 @@ export default function ContratoForm(){
       cdContrato: String(cdContrato || '').trim(),
       fechaIni: String(fechaIni || '').trim(),
       fechaFin: String(fechaFin || '').trim(),
-      fechaRealFin: String(fechaRealFin || '').trim() || undefined,
+      fechaRealFin: String(fechaRealFin || '').trim() || null, // null y no undefined: así vaciar el campo también se guarda
       dt: Number(dtId || 0),
       jugador: Number(jugadorId || 0),
       equipo: Number(equipoId || 0),

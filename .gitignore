@@ -11,8 +11,9 @@ node_modules
 .DS_Store
 Thumbs.db
 
-# ignore built ts files
+# ignore built files
 TP-Back-Estevez-Sosa-Gritti/dist/
+TP-Front-Estevez-Sosa-Gritti/dist/
 
 # fotos de jugadores subidas por los usuarios (no son código fuente)
 TP-Back-Estevez-Sosa-Gritti/public/uploads/

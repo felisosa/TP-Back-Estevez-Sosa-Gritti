@@ -9,6 +9,9 @@
     "prestart:dev": "pnpm run clean",
     "build": "tsc -p ./tsconfig.json",
     "crear-admin": "tsc -p ./tsconfig.json --incremental false && node ./dist/scripts/crearAdmin.js",
+    "build:front": "npm --prefix ../TP-Front-Estevez-Sosa-Gritti run build",
+    "build:all": "npm run clean && npm run build && npm run build:front",
+    "start": "node ./dist/app.js",
     "start:dev": "tsc-watch --noClear -p ./tsconfig.json --onSuccess \"node ./dist/app.js\""
   },
   "keywords": [],

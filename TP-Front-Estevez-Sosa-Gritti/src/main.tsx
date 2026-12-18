@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
-import { createBrowserRouter, RouterProvider, Link, Navigate, useLocation } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom'
+// va primero para que los estilos de cada pantalla puedan ajustar los generales
+import './styles/global.scss'
+import Layout from './components/Layout'
+import Home from './pages/Home'
 import LesionForm from './pages/LesionForm'
 import LesionList from './pages/LesionList'
 import TipoLesionForm from './pages/TipoLesionForm'
@@ -20,105 +24,8 @@ import ContratoForm from './pages/ContratoForm'
 import ContratoList from './pages/ContratoList'
 import UsuarioRegisterForm from './pages/UsuarioRegisterForm'
 import UsuarioLoginForm from './pages/UsuarioLoginForm'
-import { getSession, clearAuthToken, type Rol, type SessionUser } from './auth'
-import { SessionContext, useSession } from './session'
-import './styles/global.scss'
-
-function Layout({ authenticated }: { authenticated: boolean }){
-  const { puedeEditar, esAdmin } = useSession()
-  const [open, setOpen] = useState(false)
-  const location = useLocation()
-
-  useEffect(()=>{
-    setOpen(false)
-  }, [location.pathname])
-
-  async function handleLogout() {
-    await clearAuthToken()
-    window.location.href = '/auth/login'
-  }
-
-  // quien puede cargar datos entra directo a los formularios; el jugador, a los listados
-  const menu = puedeEditar
-    ? [
-        { to: '/lesiones/nueva', texto: 'Nueva Lesión' },
-        { to: '/tipos-lesion/nuevo', texto: 'Nuevo Tipo de Lesión' },
-        { to: '/jugadores/nuevo', texto: 'Nuevo Jugador' },
-        { to: '/equipos/nuevo', texto: 'Nuevo Equipo' },
-        { to: '/estadisticas-jugador/nuevo', texto: 'Nueva Estadística' },
-        { to: '/partidos/nuevo', texto: 'Nuevo Partido' },
-        esAdmin ? { to: '/dts/nuevo', texto: 'Nuevo DT' } : { to: '/dts', texto: 'DTs' },
-        { to: '/contratos/nuevo', texto: 'Nuevo Contrato' },
-      ]
-    : [
-        { to: '/lesiones', texto: 'Lesiones' },
-        { to: '/tipos-lesion', texto: 'Tipos de Lesión' },
-        { to: '/jugadores', texto: 'Jugadores' },
-        { to: '/equipos', texto: 'Equipos' },
-        { to: '/estadisticas-jugador', texto: 'Estadísticas' },
-        { to: '/partidos', texto: 'Partidos' },
-        { to: '/dts', texto: 'DTs' },
-        { to: '/contratos', texto: 'Contratos' },
-      ]
-
-  const NavLinks = authenticated
-    ? (
-      <>
-        {menu.map(m => (
-          <Link key={m.to} to={m.to} className="nav__link" onClick={()=>setOpen(false)}>{m.texto}</Link>
-        ))}
-        <button
-          className="nav__link"
-          onClick={() => {
-            handleLogout()
-            setOpen(false)
-          }}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0.5rem 0.75rem' }}
-        >
-          Cerrar sesión
-        </button>
-      </>
-    )
-    : (
-      <>
-        <Link to="/auth/register" className="nav__link" onClick={()=>setOpen(false)}>Registro</Link>
-        <Link to="/auth/login" className="nav__link" onClick={()=>setOpen(false)}>Login</Link>
-      </>
-    )
-
-  return (
-    <header className="app-header">
-      <div className="app-header__inner">
-        {/* hamburger - visible on small screens */}
-        <button className="hamburger" aria-label="Abrir menú" aria-expanded={open} onClick={()=>setOpen(s=>!s)}>☰</button>
-
-        <Link to="/" className="brand" aria-label="Ir al inicio">
-          <img src="/img/teamtrack-logo-sm.png" alt="TeamTrack" className="brand__logo" />
-          <span className="brand__text">TeamTrack</span>
-        </Link>
-
-        <nav className="nav">
-          {NavLinks}
-        </nav>
-
-        {/* mobile dropdown that appears when hamburger is toggled */}
-        <div className={`mobile-nav ${open ? 'open' : ''}`} role="dialog" aria-modal="false">
-          {NavLinks}
-        </div>
-      </div>
-    </header>
-  )
-}
-
-function Home() {
-  return (
-    <main className="app-main">
-      <div className="hero">
-        <img src="/img/teamtrack-logo.png" alt="TeamTrack" className="hero__logo" />
-      </div>
-    </main>
-  )
-}
+import { getSession, type Rol, type SessionUser } from './auth'
+import { SessionContext } from './session'
 
 /*login y registro */
 function ProtectedShell({ children, roles }: { children: React.ReactNode; roles?: Rol[] }) {
@@ -149,8 +56,7 @@ function ProtectedShell({ children, roles }: { children: React.ReactNode; roles?
 
   return (
     <SessionContext.Provider value={user}>
-      <Layout authenticated={true} />
-      {children}
+      <Layout>{children}</Layout>
     </SessionContext.Provider>
   )
 }
@@ -176,12 +82,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
     return <Navigate to="/" replace />
   }
 
-  return (
-    <>
-      <Layout authenticated={false} />
-      {children}
-    </>
-  )
+  return <Layout>{children}</Layout>
 }
 
 /* ------------------------------------------------------------------------- */

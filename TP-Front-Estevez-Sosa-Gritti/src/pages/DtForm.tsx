@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import '../styles/dt-form.scss'
+import Icono from '../components/Icono'
 
 export default function DtForm(){
   const params = useParams()
@@ -51,9 +51,10 @@ export default function DtForm(){
   async function doDelete(){ if(!editingId) return; if(!confirm('Eliminar director tecnico #' + editingId + '?')) return; const res = await fetch('/api/dts/' + editingId, { method: 'DELETE' }); if(!res.ok){ const d = await res.json().catch(()=>({})); setMsg(d.message||'Error'); return } ; navigate('/dts') }
 
   return (
-    <div className="container">
-      <h2 className="page-title">{editingId ? `Editar Director Tecnico #${editingId}` : 'Nuevo Director Tecnico'}</h2>
-      <form onSubmit={onSubmit} className="form">
+    <main className="container container--form">
+      <Link to="/dts" className="volver"><Icono nombre="volver" /> Directores técnicos</Link>
+      <h1 className="page-title">{editingId ? 'Editar director técnico' : 'Nuevo director técnico'}</h1>
+      <form onSubmit={onSubmit} className="form tarjeta">
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Nombre</span>
@@ -88,28 +89,18 @@ export default function DtForm(){
         </div>
         {editingId && !tieneCuenta && <p className="form__hint">Este DT no tiene cuenta para iniciar sesión. Completá email y contraseña si querés crearle una.</p>}
 
-        <div style={{display:'flex',gap:8}}>
+        <div className="form__actions">
           <button className="btn btn--primary" type="submit">{editingId ? 'Guardar' : 'Crear'}</button>
-          {editingId && <button type="button" className="btn" onClick={doDelete}>Eliminar</button>}
-          <Link to="/dts" className="btn btn--primary">Listado</Link>
+          {editingId && <button type="button" className="btn btn--danger" onClick={doDelete}>Eliminar</button>}
         </div>
       </form>
 
-      {msg && <p className="form__error">{msg}</p>}
+      {msg && <p className="form__error" role="alert">{msg}</p>}
       {out && (
-        <div className="form__success" role="status" aria-live="polite">
-          <div className="success__title">{out.message || (editingId ? 'Actualizado' : 'Creado')}</div>
-          <div className="success__body">
-            {out.data ? (
-              <dl>
-                {Object.entries(out.data).map(([k, v]) => (
-                  <div key={k} className="success__row"><dt>{k}</dt><dd>{typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v)}</dd></div>
-                ))}
-              </dl>
-            ) : <div>{JSON.stringify(out)}</div>}
-          </div>
-        </div>
+        <p className="form__success" role="status">
+          <Icono nombre="ok" /> {editingId ? 'Cambios guardados.' : 'Se creó correctamente.'} <Link to="/dts" className="enlace">Ver el listado</Link>
+        </p>
       )}
-    </div>
+    </main>
   )
 }

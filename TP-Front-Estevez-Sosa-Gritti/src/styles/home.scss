@@ -1,0 +1,80 @@
+@use './_variables.scss' as *;
+
+.home__saludo {
+  margin: 1rem 0 1.75rem;
+  h1 {
+    font-size: clamp(2.4rem, 1.7rem + 3.2vw, 4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+  p { max-width: 48ch; margin-top: 0.6rem; font-size: 1.1rem; }
+}
+
+.home__grilla {
+  display: grid;
+  gap: 1rem;
+  grid-template-areas: 'partidos' 'destacado' 'goles' 'lesiones' 'club';
+}
+.home__club { grid-area: club; }
+.home__destacado { grid-area: destacado; position: relative; > a { display: block; height: 100%; text-decoration: none; border-radius: $radio; } }
+.home__goles { grid-area: goles; display: flex; flex-direction: column; small { color: $tinta-suave; font-size: 0.9rem; font-weight: 500; } }
+.home__partidos { grid-area: partidos; min-width: 0; }
+.home__lesiones { grid-area: lesiones; }
+
+@media (min-width: $tablet) {
+  .home__grilla {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: 'partidos partidos' 'club destacado' 'goles lesiones';
+  }
+}
+@media (min-width: $escritorio) {
+  .home__grilla {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas: 'club destacado goles' 'partidos partidos lesiones';
+  }
+}
+
+.home__club-cuerpo { display: flex; align-items: center; gap: 1.25rem; margin-top: 1rem; .cifras { flex: 1; } }
+.cancha { width: 52%; max-width: 200px; height: auto; flex: none; }
+
+/* goles: una sola serie, el máximo en naranja y el valor siempre escrito */
+.barras {
+  flex: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  min-height: 240px;
+  margin-top: 1rem;
+  li { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; min-width: 0; }
+}
+.barras__pista { flex: 1; display: flex; align-items: flex-end; justify-content: center; width: 100%; }
+.barras__barra { width: 100%; max-width: 40px; border-radius: 14px; background: $barra; }
+.barras__valor { width: 100%; max-width: 40px; border-radius: $pastilla; background: $celeste; font-size: 0.85rem; font-weight: 600; text-align: center; }
+.barras__texto { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: $tinta-suave; font-size: 0.75rem; }
+.es-maximo {
+  .barras__barra { background: $acento; }
+  .barras__valor { background: $acento; color: #fff; }
+  .barras__texto { color: $tinta; font-weight: 600; }
+}
+
+.home__partidos {
+  h2 { margin-bottom: 0.75rem; }
+  ul { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+.fecha { display: flex; flex-direction: column; }
+.fecha__semana { color: $tinta-suave; font-size: 0.9rem; }
+.fecha__dia { font-size: 2.2rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; small { font-size: 1.1rem; font-weight: 500; letter-spacing: 0; } }
+.fecha__rival { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid $linea; font-weight: 600; overflow-wrap: anywhere; }
+.fecha__lugar { color: $tinta-suave; font-size: 0.9rem; }
+
+.home__lesiones {
+  ul { margin: 0.5rem 0; }
+  li { padding: 0.7rem 0; }
+  li + li { border-top: 1px solid $linea; }
+  li span { display: block; color: $tinta-suave; font-size: 0.9rem; }
+}
+.home .vacio { margin-top: 0.5rem; }
+.home__partidos .vacio, .home__destacado .vacio { margin-top: 0; }

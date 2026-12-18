@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import '../styles/auth-form.scss'
+import '../styles/auth.scss'
 
 export default function UsuarioLoginForm() {
   const navigate = useNavigate()
@@ -8,12 +8,10 @@ export default function UsuarioLoginForm() {
   const [password, setPassword] = useState('')
 
   const [msg, setMsg] = useState('')
-  const [out, setOut] = useState<any>(null)
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setMsg('')
-    setOut(null)
 
     try {
       const res = await fetch('/api/auth/login', {
@@ -36,38 +34,31 @@ export default function UsuarioLoginForm() {
   }
 
   return (
-    <div className="container">
-      <h2 className="page-title">Login de Usuario</h2>
+    <main className="container auth">
+      <div className="tarjeta auth__tarjeta">
+      <h1 className="page-title">Iniciar sesión</h1>
 
       <form onSubmit={onSubmit} className="form">
-        <div className="grid grid-2">
+        <div className="grid">
           <label className="form__label">
             <span className="label__title">Email</span>
-            <input className="input" type="email" required value={email} onChange={e => setEmail(e.target.value)} />
+            <input className="input" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
           </label>
           <label className="form__label">
-            <span className="label__title">Password</span>
-            <input className="input" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+            <span className="label__title">Contraseña</span>
+            <input className="input" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
           </label>
         </div>
 
         <div className="form__actions">
           <button className="btn btn--primary" type="submit">Ingresar</button>
-          <Link to="/auth/register" className="btn btn--primary">Ir a Registro</Link>
+          <Link to="/auth/register" className="btn btn--suave">Crear cuenta de jugador</Link>
         </div>
       </form>
 
-      {msg && <p className="form__error">{msg}</p>}
+      {msg && <p className="form__error" role="alert">{msg}</p>}
 
-      {out && (
-        <div className="form__success" role="status" aria-live="polite">
-          <div className="success__title">{out.message || 'Login exitoso'}</div>
-          <dl>
-            <div className="success__row"><dt>rol</dt><dd>{String(out.rol || '')}</dd></div>
-            <div className="success__row"><dt>token</dt><dd className="token-preview">{String(out.token || '')}</dd></div>
-          </dl>
-        </div>
-      )}
-    </div>
+      </div>
+    </main>
   )
 }

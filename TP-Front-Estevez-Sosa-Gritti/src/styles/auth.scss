@@ -1,0 +1,10 @@
+@use './_variables.scss' as *;
+
+.auth { display: flex; justify-content: center; padding-top: clamp(1rem, 5vh, 4rem); }
+.auth__tarjeta {
+  width: 100%;
+  max-width: 420px;
+  .page-title { margin-bottom: 1.25rem; }
+  .form__hint { margin: -0.5rem 0 1.25rem; }
+}
+.auth__tarjeta--ancha { max-width: 640px; }

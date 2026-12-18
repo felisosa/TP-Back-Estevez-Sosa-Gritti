@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import '../styles/auth-form.scss'
+import '../styles/auth.scss'
 
 export default function UsuarioRegisterForm() {
   const navigate = useNavigate()
@@ -14,12 +14,10 @@ export default function UsuarioRegisterForm() {
   const [posicion, setPosicion] = useState('')
 
   const [msg, setMsg] = useState('')
-  const [out, setOut] = useState<any>(null)
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setMsg('')
-    setOut(null)
 
     const payload = {
       email: String(email).trim(),
@@ -50,19 +48,20 @@ export default function UsuarioRegisterForm() {
   }
 
   return (
-    <div className="container">
-      <h2 className="page-title">Registro de Jugador</h2>
-      <p className="form__hint" style={{ marginBottom: '1rem' }}>¿Sos director técnico? Tu cuenta la crea el administrador.</p>
+    <main className="container auth">
+      <div className="tarjeta auth__tarjeta auth__tarjeta--ancha">
+      <h1 className="page-title">Crear cuenta de jugador</h1>
+      <p className="form__hint">¿Sos director técnico? Tu cuenta la crea el administrador.</p>
 
       <form onSubmit={onSubmit} className="form">
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Email</span>
-            <input className="input" type="email" required value={email} onChange={e => setEmail(e.target.value)} />
+            <input className="input" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
           </label>
           <label className="form__label">
-            <span className="label__title">Password</span>
-            <input className="input" type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} />
+            <span className="label__title">Contraseña</span>
+            <input className="input" type="password" autoComplete="new-password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} />
           </label>
         </div>
 
@@ -90,38 +89,24 @@ export default function UsuarioRegisterForm() {
 
         <div className="grid grid-2">
           <label className="form__label">
-            <span className="label__title">Numero</span>
+            <span className="label__title">Número</span>
             <input className="input" type="number" min={1} required value={numero} onChange={e => setNumero(e.target.value)} />
           </label>
           <label className="form__label">
-            <span className="label__title">Posicion</span>
+            <span className="label__title">Posición</span>
             <input className="input" required value={posicion} onChange={e => setPosicion(e.target.value)} />
           </label>
         </div>
 
         <div className="form__actions">
-          <button className="btn btn--primary" type="submit">Registrar</button>
-          <Link to="/auth/login" className="btn btn--primary">Ir a Login</Link>
+          <button className="btn btn--primary" type="submit">Crear cuenta</button>
+          <Link to="/auth/login" className="btn btn--suave">Ya tengo cuenta</Link>
         </div>
       </form>
 
-      {msg && <p className="form__error">{msg}</p>}
+      {msg && <p className="form__error" role="alert">{msg}</p>}
 
-      {out && (
-        <div className="form__success" role="status" aria-live="polite">
-          <div className="success__title">{out.message || 'Usuario registrado correctamente'}</div>
-          {out.data && (
-            <dl>
-              {Object.entries(out.data).map(([k, v]) => (
-                <div key={k} className="success__row">
-                  <dt>{k}</dt>
-                  <dd>{typeof v === 'object' && v !== null ? JSON.stringify(v) : String(v)}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      )}
-    </div>
+      </div>
+    </main>
   )
 }

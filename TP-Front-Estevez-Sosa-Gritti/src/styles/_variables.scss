@@ -1,14 +1,24 @@
-// Color palette and sizing for a modern sports look
-$blue-500: #1572ff;
-$blue-700: #0b5ed7;
-$violet-500: #7b61ff;
-$black-900: #07070a;
-$muted: #6b7280;
-$bg: #f7f9fc;
-$card: #ffffff;
-$danger: #b00020;
+// Paleta: cielo, césped y tarjetas blancas. El naranja se usa solo para destacar.
+$tinta: #171c10;
+$tinta-suave: #596052;
+$linea: #e4e8de;
+$tarjeta: #ffffff;
+$cielo: #c9eff1;
+$claro: #e6efdc;
+$celeste: #d3e6e4;
+$barra: #7fb5b0;
+$acento: #d9441a;
+$acento-suave: #fde6dd;
+$peligro: #b3261e;
+$peligro-suave: #fbe9e7;
+$ok: #2f6b2f;
+$ok-suave: #e5f2df;
 
-$radius-sm: 8px;
-$radius-md: 12px;
+$radio: 24px;
+$radio-chico: 12px;
+$pastilla: 999px;
 
-$container-max: 900px;
+$ancho: 1200px;
+// desde acá el menú entra completo arriba; antes se usa la barra inferior
+$escritorio: 1100px;
+$tablet: 720px;

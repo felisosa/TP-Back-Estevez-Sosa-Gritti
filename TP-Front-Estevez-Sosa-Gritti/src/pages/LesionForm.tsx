@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import '../styles/lesion-form.scss'
+import Icono from '../components/Icono'
 
 type Jugador = { id: number; nombre: string; apellido: string; dni: string }
 type TipoLesion = { id: number; cdTipoLesion?: string }
@@ -92,9 +92,10 @@ export default function LesionForm(){
   }
 
   return (
-    <div className="container">
-      <h2 className="page-title">{editingId ? `Editar Lesión #${editingId}` : 'Nueva Lesión'}</h2>
-      <form onSubmit={onSubmit} className="form">
+    <main className="container container--form">
+      <Link to="/lesiones" className="volver"><Icono nombre="volver" /> Lesiones</Link>
+      <h1 className="page-title">{editingId ? 'Editar lesión' : 'Nueva lesión'}</h1>
+      <form onSubmit={onSubmit} className="form tarjeta">
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Código de Lesión</span>
@@ -138,28 +139,18 @@ export default function LesionForm(){
           </label>
         </div>
 
-        <div style={{display:'flex',gap:8}}>
+        <div className="form__actions">
           <button className="btn btn--primary" type="submit">{editingId ? 'Guardar' : 'Crear'}</button>
-          {editingId && <button type="button" className="btn" onClick={doDelete}>Eliminar</button>}
-          <Link to="/lesiones" className="btn btn--primary">Listado</Link>
+          {editingId && <button type="button" className="btn btn--danger" onClick={doDelete}>Eliminar</button>}
         </div>
       </form>
 
-      {msg && <p className="form__error">{msg}</p>}
+      {msg && <p className="form__error" role="alert">{msg}</p>}
       {out && (
-        <div className="form__success" role="status" aria-live="polite">
-          <div className="success__title">{out.message || (editingId ? 'Actualizado' : 'Creado')}</div>
-          <div className="success__body">
-            {out.data ? (
-              <dl>
-                {Object.entries(out.data).map(([k, v]) => (
-                  <div key={k} className="success__row"><dt>{k}</dt><dd>{typeof v === 'object' && v !== null ? (((v as any).nombre) ? `${(v as any).nombre} ${(v as any).apellido || ''} (id:${(v as any).id})` : JSON.stringify(v)) : String(v)}</dd></div>
-                ))}
-              </dl>
-            ) : <div>{JSON.stringify(out)}</div>}
-          </div>
-        </div>
+        <p className="form__success" role="status">
+          <Icono nombre="ok" /> {editingId ? 'Cambios guardados.' : 'Se creó correctamente.'} <Link to="/lesiones" className="enlace">Ver el listado</Link>
+        </p>
       )}
-    </div>
+    </main>
   )
 }

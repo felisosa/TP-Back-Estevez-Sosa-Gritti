@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import '../styles/ficha-jugador.scss'
+import '../styles/ficha.scss'
+import Icono from '../components/Icono'
+import Perfil from '../components/Perfil'
+import { fechaCorta } from '../fechas'
 import { useSession } from '../session'
 
 type Jugador = {
@@ -68,80 +71,72 @@ export default function JugadorFicha(){
 
   if (!jugador) {
     return (
-      <div className="container ficha-jugador">
-        {msg ? <p className="form__error">{msg}</p> : <p>Cargando ficha…</p>}
-      </div>
+      <main className="container">
+        {msg ? <p className="form__error" role="alert">{msg}</p> : <p>Cargando ficha…</p>}
+      </main>
     )
   }
 
   return (
-    <div className="container ficha-jugador">
-      <h2 className="page-title">Ficha de Jugador</h2>
+    <main className="container">
+      <div className="encabezado">
+        <Link to="/jugadores" className="volver"><Icono nombre="volver" /> Jugadores</Link>
+        {puedeEditar && <Link to={`/jugadores/editar/${jugador.id}`} className="btn btn--primary"><Icono nombre="editar" /> Editar</Link>}
+      </div>
+      <h1 className="solo-lector">Ficha de {jugador.nombre} {jugador.apellido}</h1>
+      {msg && <p className="form__error" role="alert">{msg}</p>}
 
-      <div className="ficha-card">
-        <div className="ficha-foto">
-          <div className="ficha-foto__circle">
-            {jugador.foto ? (
-              <img src={jugador.foto} alt={`Foto de ${jugador.nombre} ${jugador.apellido}`} />
-            ) : (
-              <span className="ficha-foto__placeholder">Sin foto</span>
-            )}
-          </div>
-        </div>
+      <div className={`ficha ${verDetalle ? '' : 'ficha--basica'}`}>
+        <Perfil jugador={jugador}>
+          {verDetalle && <span className="chip chip--blanco">{clubActual ? clubActual.nombre : 'Sin club actual'}</span>}
+        </Perfil>
 
-        <div className="ficha-box">
-          <div className="ficha-box__title">{jugador.apellido}, {jugador.nombre}</div>
-          <div className="ficha-box__sub">{jugador.edad} años · #{jugador.numero} · {jugador.posicion}</div>
-        </div>
+        <div className="ficha__datos">
+          <dl className="tarjeta cifras cifras--fila">
+            <div><dt>Edad</dt><dd>{jugador.edad}</dd></div>
+            <div><dt>Número</dt><dd>{jugador.numero}</dd></div>
+            <div><dt>Posición</dt><dd>{jugador.posicion}</dd></div>
+          </dl>
 
-        {verDetalle && (
-          <>
-            <div className="ficha-box">
-              <div className="ficha-box__title">{clubActual ? clubActual.nombre : 'Sin club actual'}</div>
-            </div>
-
-            <div className="ficha-grid-2">
-              <div className="ficha-panel">
-                <h3>Estadísticas</h3>
-                {estadisticas.length === 0 ? (
-                  <p className="ficha-panel__empty">Sin estadísticas cargadas</p>
-                ) : (
-                  <ul>
-                    {estadisticas.map(e => (
-                      <li key={e.id}>
-                        <strong>{e.temporada}</strong>: {e.goles} goles, {e.asistencias} asist., {e.amarillas} am., {e.rojas} roj.
-                      </li>
-                    ))}
-                  </ul>
+          {verDetalle && (
+            <>
+              <section className="tarjeta">
+                <h2>Estadísticas</h2>
+                {estadisticas.length === 0 ? <p className="vacio">Sin estadísticas cargadas.</p> : (
+                  <table className="tabla-simple">
+                    <thead>
+                      <tr><th>Temporada</th><th>Goles</th><th><abbr title="Asistencias">Asist.</abbr></th><th><abbr title="Amarillas">Am.</abbr></th><th><abbr title="Rojas">Roj.</abbr></th></tr>
+                    </thead>
+                    <tbody>
+                      {[...estadisticas].sort((a, b) => b.temporada - a.temporada).map(e => (
+                        <tr key={e.id}><td>{e.temporada}</td><td>{e.goles}</td><td>{e.asistencias}</td><td>{e.amarillas}</td><td>{e.rojas}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
-              </div>
+              </section>
 
-              <div className="ficha-panel">
-                <h3>Historial de Lesiones</h3>
-                {lesiones.length === 0 ? (
-                  <p className="ficha-panel__empty">Sin lesiones registradas</p>
-                ) : (
-                  <ul>
-                    {lesiones.map(l => (
+              <section className="tarjeta">
+                <h2>Historial de lesiones</h2>
+                {lesiones.length === 0 ? <p className="vacio">Sin lesiones registradas.</p> : (
+                  <ul className="lesiones">
+                    {[...lesiones].sort((a, b) => (a.fechaInicio < b.fechaInicio ? 1 : -1)).map(l => (
                       <li key={l.id}>
-                        <strong>{l.cdLesion}</strong>: {l.descLesion}{l.tipoLesion ? ` (${l.tipoLesion.descTipoLesion})` : ''}
-                        <br /><span style={{opacity:0.7}}>{l.fechaInicio}{l.fechaFin ? ` – ${l.fechaFin}` : ' (en curso)'}</span>
+                        <strong>{l.descLesion}</strong>
+                        {!l.fechaFin && <span className="chip chip--acento">En curso</span>}
+                        <span className="lesiones__detalle">
+                          {l.tipoLesion ? `${l.tipoLesion.descTipoLesion} · ` : ''}
+                          {l.fechaFin ? `${fechaCorta(l.fechaInicio)} al ${fechaCorta(l.fechaFin)}` : `desde el ${fechaCorta(l.fechaInicio)}`}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 )}
-              </div>
-            </div>
-          </>
-        )}
+              </section>
+            </>
+          )}
+        </div>
       </div>
-
-      <div style={{ display: 'flex', gap: 8, marginTop: '1rem' }}>
-        {puedeEditar && <Link to={`/jugadores/editar/${jugador.id}`} className="btn btn--primary">Editar</Link>}
-        <Link to="/jugadores" className="btn btn--primary">Listado</Link>
-      </div>
-
-      {msg && <p className="form__error">{msg}</p>}
-    </div>
+    </main>
   )
 }

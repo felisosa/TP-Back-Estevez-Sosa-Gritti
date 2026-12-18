@@ -1,0 +1,21 @@
+@use './_variables.scss' as *;
+
+.ficha {
+  display: grid;
+  gap: 1rem;
+}
+.ficha__datos { display: grid; gap: 1rem; align-content: start; }
+.ficha .perfil { min-height: 380px; }
+
+@media (min-width: $tablet) {
+  .ficha { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .ficha .perfil { min-height: 480px; }
+  .ficha--basica .perfil { min-height: 380px; }
+}
+
+.lesiones {
+  margin-top: 0.5rem;
+  li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.15rem 0.5rem; padding: 0.7rem 0; }
+  li + li { border-top: 1px solid $linea; }
+}
+.lesiones__detalle { flex-basis: 100%; color: $tinta-suave; font-size: 0.9rem; }

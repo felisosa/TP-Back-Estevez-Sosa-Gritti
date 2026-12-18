@@ -8,16 +8,18 @@
   
 
     {
-      "name": "build",
+      "name": "back: build",
       "request": "launch",
+      "cwd": "${workspaceFolder}/TP-Back-Estevez-Sosa-Gritti",
       "runtimeArgs": ["build"],
       "runtimeExecutable": "pnpm",
       "skipFiles": ["<node_internals>/**"],
       "type": "node"
     },
     {
-      "name": "start:dev",
+      "name": "back: start:dev",
       "request": "launch",
+      "cwd": "${workspaceFolder}/TP-Back-Estevez-Sosa-Gritti",
       "runtimeArgs": ["start:dev"],
       "runtimeExecutable": "pnpm",
       "skipFiles": ["<node_internals>/**"],

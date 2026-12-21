@@ -1,5 +1,5 @@
 import React from 'react'
-import { fechaCorta } from '../fechas'
+import { fechaCorta, hoy } from '../fechas'
 import Listado from '../components/Listado'
 import { useSession } from '../session'
 
@@ -23,6 +23,7 @@ export default function PartidoList(){
       puedeEditar={puedeEditar}
       nuevo={{ to: '/partidos/nuevo', texto: 'Nuevo partido' }}
       editar={it => `/partidos/editar/${it.id}`}
+      accion={it => it.fecha <= hoy() ? { to: `/partidos/tarjetas/${it.id}`, texto: 'Tarjetas' } : null}
       filtro={{ parametro: 'tipo', placeholder: 'Filtrar por tipo (ej: Amistoso)' }}
     />
   )

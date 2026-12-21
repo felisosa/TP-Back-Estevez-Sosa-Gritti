@@ -1,0 +1,189 @@
+@use './_variables.scss' as *;
+
+.plantilla__partido { width: auto; max-width: 100%; border-color: transparent; }
+
+.plantilla {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.plantilla--lectura { max-width: 860px; margin: 0 auto; }
+
+.plantilla__cancha { min-width: 0; }
+.plantilla__resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  h2 { font-size: 1.6rem; letter-spacing: -0.03em; }
+  > span { color: $tinta-suave; }
+}
+.plantilla__guardar { margin-left: auto; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- cancha ---------- */
+.campo {
+  position: relative;
+  aspect-ratio: 1 / 1.25;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.campo__dibujo { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.campo__puesto {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+button.campo__puesto { cursor: pointer; touch-action: none; }
+
+.escudo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px; height: 48px;
+  flex: none;
+  background: $tarjeta;
+  color: $tinta;
+  font-size: 1.15rem;
+  font-weight: 700;
+  clip-path: polygon(0 8%, 50% 0, 100% 8%, 100% 72%, 50% 100%, 0 72%);
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.ficha-campo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 62px;
+}
+.ficha-campo__nombre {
+  max-width: 100%;
+  padding: 0 0.35rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba($tinta, 0.8);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ficha-campo--vacia .escudo { background: rgba($tinta, 0.35); color: #fff; }
+.ficha-campo__motivo {
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  background: $peligro;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ficha-campo--no .escudo { background: $peligro-suave; img { filter: grayscale(1); opacity: 0.6; } }
+
+.es-elegido .escudo { background: $acento; color: #fff; }
+.es-arrastrado { opacity: 0.35; }
+
+.arrastrado {
+  position: fixed;
+  z-index: 50;
+  transform: translate(-50%, -60%) scale(1.1);
+  pointer-events: none;
+}
+
+/* ---------- formaciones ---------- */
+.plantilla__formaciones, .plantilla__jugadores { min-width: 0; padding: 1rem; }
+/* en celular y tablet, formaciones y jugadores son tiras que se deslizan de costado */
+.formaciones, .suplentes {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.75rem -1rem 0;
+  padding: 3px 1rem 0.5rem;
+  overflow-x: auto;
+}
+.formacion {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: $radio-chico;
+  background: #eef3ea;
+  color: $tinta;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  svg { width: 60px; height: 44px; flex: none; }
+  &:hover { background: $celeste; }
+  &[aria-pressed='true'] { background: $tinta; color: #fff; }
+}
+
+/* ---------- jugadores ---------- */
+.suplentes li { flex: none; width: 210px; }
+.suplente {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: $radio-chico;
+  background: #eef3ea;
+  color: $tinta;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  /* de costado se desliza la tira; hacia arriba se arrastra al jugador */
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  .escudo { background: $tinta; color: #fff; }
+  &:hover { background: $celeste; }
+  &[aria-pressed='true'] { background: $celeste; .escudo { background: $acento; } }
+}
+.suplente__datos { min-width: 0; font-size: 0.8rem; line-height: 1.3; > * { display: block; overflow-wrap: anywhere; } strong { font-size: 0.95rem; } }
+.suplente--no {
+  background: $peligro-suave;
+  cursor: not-allowed;
+  touch-action: auto;
+  .escudo { background: #d9b8b4; color: $tinta; img { filter: grayscale(1); opacity: 0.6; } }
+  &:hover { background: $peligro-suave; }
+}
+.suplente__motivo { color: $peligro; font-weight: 600; }
+
+@media (min-width: $tablet) {
+  .campo { aspect-ratio: 1 / 0.8; }
+  .escudo { width: 54px; height: 62px; font-size: 1.4rem; }
+  .ficha-campo { width: 96px; }
+  .ficha-campo__nombre, .ficha-campo__motivo { font-size: 0.8rem; }
+  .suplente .escudo { width: 42px; height: 48px; font-size: 1.15rem; }
+}
+
+@media (min-width: $escritorio) {
+  .plantilla:not(.plantilla--lectura) { grid-template-columns: 168px minmax(0, 1fr) 270px; align-items: start; }
+  .formaciones, .suplentes { flex-direction: column; margin: 0.75rem 0 0; padding: 0; overflow: visible; }
+  .formacion { flex-direction: row; gap: 0.6rem; padding: 0.35rem 0.5rem; svg { width: 46px; height: 34px; } }
+  .suplentes { max-height: 620px; margin: 0.75rem -0.5rem 0; padding: 3px 0.5rem; overflow-y: auto; }
+  .suplentes li { width: 100%; }
+  .suplente { touch-action: pan-y; }
+}
+
+/* ---------- carga de tarjetas ---------- */
+.tarjetas {
+  li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.7rem 0; border-top: 1px solid $linea; }
+  strong { flex: 1 1 200px; }
+  select.input { flex: 0 1 160px; }
+}
+.tarjetas__fechas { display: flex; align-items: center; gap: 0.5rem; .input { width: 84px; } }

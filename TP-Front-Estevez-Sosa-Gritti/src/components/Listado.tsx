@@ -19,12 +19,14 @@ type Props = {
   puedeEditar: boolean
   nuevo: { to: string; texto: string }
   editar: (item: any) => string
+  // botón extra en las filas que corresponda
+  accion?: (item: any) => { to: string; texto: string } | null
   // con opciones se muestra un desplegable; sin opciones, un campo de texto
   filtro?: { parametro: string; placeholder: string; opciones?: string[] }
 }
 
 // Pantalla de listado común a todos los módulos: tabla en escritorio y tarjetas en celular.
-export default function Listado({ titulo, api, columnas, vacio, nombrar, puedeEditar, nuevo, editar, filtro }: Props){
+export default function Listado({ titulo, api, columnas, vacio, nombrar, puedeEditar, nuevo, editar, accion, filtro }: Props){
   const [items, setItems] = useState<any[] | null>(null)
   const [msg, setMsg] = useState('')
   const [texto, setTexto] = useState('')
@@ -103,7 +105,7 @@ export default function Listado({ titulo, api, columnas, vacio, nombrar, puedeEd
               {items.map(item => (
                 <tr key={item.id}>
                   {columnas.map(c => <td key={c.titulo} data-label={c.titulo}>{c.valor(item)}</td>)}
-                  {puedeEditar && <td className="table__acciones"><RowActions editUrl={editar(item)} onDelete={()=>borrar(item)} nombre={nombrar(item)} /></td>}
+                  {puedeEditar && <td className="table__acciones"><RowActions editUrl={editar(item)} onDelete={()=>borrar(item)} nombre={nombrar(item)} accion={accion?.(item)} /></td>}
                 </tr>
               ))}
             </tbody>

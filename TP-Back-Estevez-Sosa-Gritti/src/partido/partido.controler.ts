@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from "express"
 import {Partido} from './partido.entity.js'
 import {Contrato} from '../contrato/contrato.entity.js'
 import {orm} from '../shared/db/orm.js'
+import { Tarjeta } from '../tarjeta/tarjeta.entity.js'
+import { describirAsociados } from '../shared/asociados.js'
 
 const em = orm.em
 
@@ -89,6 +91,14 @@ async function update (req:Request, res:Response) {
 async function remove(req:Request, res:Response){
     try {
         const id = Number.parseInt(req.params.id)
+        // sin las tarjetas se perderían las suspensiones; la plantilla sí se borra con el partido
+        const asociados = describirAsociados([
+            { cantidad: await em.count(Tarjeta, { partido: id }), singular: 'tarjeta', plural: 'tarjetas' },
+        ])
+        if (asociados) {
+            res.status(409).json({message: `No se puede eliminar este partido porque tiene ${asociados}`})
+            return
+        }
         const partido = em.getReference(Partido, id)
         await em.removeAndFlush(partido)
         res.status(200).json({message: 'Partido deleted'})

@@ -79,6 +79,15 @@ async function update (req:Request, res:Response) {
     try {
         const id = Number.parseInt(req.params.id)
         const partidoToUpdate = await em.findOneOrFail(Partido, {id})
+        // el resultado ya se sumó a la temporada de esa fecha y a los jugadores de ese equipo
+        const { fecha, equipo } = req.body.sanitizedInput
+        const tieneResultado = partidoToUpdate.golesFavor !== null && partidoToUpdate.golesFavor !== undefined
+        const cambiaFecha = fecha !== undefined && fecha !== partidoToUpdate.fecha
+        const cambiaEquipo = equipo !== undefined && Number(equipo?.id ?? equipo) !== partidoToUpdate.equipo.id
+        if (tieneResultado && (cambiaFecha || cambiaEquipo)) {
+            res.status(409).json({message: 'Este partido ya tiene un resultado: para cambiar la fecha o el equipo, primero borrá el resultado'})
+            return
+        }
         em.assign(partidoToUpdate, req.body.sanitizedInput)
         await em.flush() 
         res.status(200).json({message: 'Partido updated', data: partidoToUpdate})
@@ -91,7 +100,11 @@ async function update (req:Request, res:Response) {
 async function remove(req:Request, res:Response){
     try {
         const id = Number.parseInt(req.params.id)
-        // sin las tarjetas se perderían las suspensiones; la plantilla sí se borra con el partido
+        // con el resultado se perderían las suspensiones y lo sumado a las estadísticas; la plantilla sí se borra con el partido
+        if (await em.count(Partido, { id, golesFavor: { $ne: null } }) > 0) {
+            res.status(409).json({message: 'No se puede eliminar este partido porque tiene un resultado cargado: primero borrá el resultado'})
+            return
+        }
         const asociados = describirAsociados([
             { cantidad: await em.count(Tarjeta, { partido: id }), singular: 'tarjeta', plural: 'tarjetas' },
         ])

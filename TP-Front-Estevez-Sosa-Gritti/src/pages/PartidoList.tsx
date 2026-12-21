@@ -12,6 +12,7 @@ export default function PartidoList(){
       api="/api/partido"
       columnas={[
         { titulo: 'Partido', valor: it => `${it.equipo?.nombre || ''} vs. ${it.rival || 'a definir'}` },
+        { titulo: 'Resultado', valor: it => it.golesFavor == null ? '—' : `${it.golesFavor} - ${it.golesContra}` },
         { titulo: 'Fecha', valor: it => fechaCorta(it.fecha) },
         { titulo: 'Horario', valor: it => it.horario },
         { titulo: 'Lugar', valor: it => it.lugar },
@@ -23,7 +24,7 @@ export default function PartidoList(){
       puedeEditar={puedeEditar}
       nuevo={{ to: '/partidos/nuevo', texto: 'Nuevo partido' }}
       editar={it => `/partidos/editar/${it.id}`}
-      accion={it => it.fecha <= hoy() ? { to: `/partidos/tarjetas/${it.id}`, texto: 'Tarjetas' } : null}
+      accion={it => it.fecha <= hoy() ? { to: `/partidos/resultado/${it.id}`, texto: 'Resultado' } : null}
       filtro={{ parametro: 'tipo', placeholder: 'Filtrar por tipo (ej: Amistoso)' }}
     />
   )

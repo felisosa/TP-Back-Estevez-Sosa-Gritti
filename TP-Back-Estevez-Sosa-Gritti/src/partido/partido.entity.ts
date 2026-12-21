@@ -23,6 +23,17 @@ export class Partido extends BaseEntity {
     @Property({nullable: false})
     lugar!: string
 
+    // null mientras no se cargue el resultado
+    @Property({type: 'integer', nullable: true})
+    golesFavor?: number | null
+
+    @Property({type: 'integer', nullable: true})
+    golesContra?: number | null
+
+    // minutos jugados: 90, o 120 con alargue
+    @Property({type: 'integer', nullable: true})
+    duracion?: number | null
+
     @ManyToOne(()=> Equipo)
     equipo!: Rel<Equipo>;
 }

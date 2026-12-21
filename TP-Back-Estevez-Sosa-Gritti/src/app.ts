@@ -16,7 +16,7 @@ import { tipoLesionRouter } from './lesion/tipoLesion.route.js';
 import { contratoRouter } from './contrato/contrato.routes.js';
 import { estadisticasJugadorRouter } from './jugador/estadisticaJugador.route.js';
 import { plantillaRouter } from './plantilla/plantilla.routes.js';
-import { tarjetaRouter } from './tarjeta/tarjeta.routes.js';
+import { resultadoRouter } from './resultado/resultado.routes.js';
 import { PORT } from './config.js';
 import { authRouter } from './usuario/auth.route.js'
 import { authMiddleware } from './shared/middleware/auth.middleware.js'
@@ -52,7 +52,7 @@ app.use('/api/contrato', authMiddleware, contratoRouter)
 app.use('/api/estadisticasJugador', authMiddleware, estadisticasJugadorRouter)
 
 app.use('/api/plantillas', authMiddleware, plantillaRouter)
-app.use('/api/tarjetas', authMiddleware, tarjetaRouter)
+app.use('/api/resultados', authMiddleware, resultadoRouter)
 
 app.use('/api/auth', authRouter)
 

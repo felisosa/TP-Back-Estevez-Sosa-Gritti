@@ -179,11 +179,3 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   .suplentes li { width: 100%; }
   .suplente { touch-action: pan-y; }
 }
-
-/* ---------- carga de tarjetas ---------- */
-.tarjetas {
-  li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.7rem 0; border-top: 1px solid $linea; }
-  strong { flex: 1 1 200px; }
-  select.input { flex: 0 1 160px; }
-}
-.tarjetas__fechas { display: flex; align-items: center; gap: 0.5rem; .input { width: 84px; } }

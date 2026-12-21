@@ -1,0 +1,39 @@
+@use './_variables.scss' as *;
+
+.marcador {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  label { display: flex; flex-direction: column; justify-content: space-between; gap: 0.35rem; min-width: 0; text-align: center; font-weight: 600; overflow-wrap: anywhere; }
+  .input { height: 72px; font-size: 2.2rem; font-weight: 700; text-align: center; }
+}
+
+.actuaciones {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+  li { padding: 0.9rem 0; border-top: 1px solid $linea; }
+}
+/* en celular los datos cortos entran de a tres por fila */
+.actuacion {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.actuacion__dato {
+  grid-column: span 2;
+  min-width: 0;
+  color: $tinta-suave;
+  font-size: 0.85rem;
+  .input { margin-top: 0.2rem; padding-inline: 0.6rem; }
+}
+.actuacion__dato--ancho { grid-column: span 3; }
+.actuacion__dato--completo { grid-column: span 6; }
+
+@media (min-width: $tablet) {
+  .actuacion__dato { grid-column: span 1; }
+  .actuacion__dato--ancho, .actuacion__dato--completo { grid-column: span 2; }
+}

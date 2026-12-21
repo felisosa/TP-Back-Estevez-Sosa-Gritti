@@ -6,6 +6,7 @@ import { Contrato } from "../contrato/contrato.entity.js";
 import { Lesion } from "../lesion/lesion.entity.js";
 import { Rol, Usuario } from "../usuario/usuario.entity.js";
 import { Tarjeta } from "../tarjeta/tarjeta.entity.js";
+import { Participacion } from "../resultado/participacion.entity.js";
 import { describirAsociados } from "../shared/asociados.js";
 import { sinDni } from "../shared/sinDni.js";
 import { PASSWORD_MIN, emailEnUso, leerCuenta } from "../shared/cuenta.js";
@@ -213,6 +214,7 @@ async function remove(req:Request, res:Response): Promise<void> {
             { cantidad: await em.count(Lesion, { jugador: id }), singular: 'lesión', plural: 'lesiones' },
             { cantidad: await em.count(EstadisticaJugador, { jugador: id }), singular: 'estadística', plural: 'estadísticas' },
             { cantidad: await em.count(Tarjeta, { jugador: id }), singular: 'tarjeta', plural: 'tarjetas' },
+            { cantidad: await em.count(Participacion, { jugador: id }), singular: 'partido jugado', plural: 'partidos jugados' },
         ])
         if (asociados) {
             res.status(409).json({ message: `No se puede eliminar este jugador porque tiene ${asociados}` })

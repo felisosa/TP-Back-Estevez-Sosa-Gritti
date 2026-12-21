@@ -25,11 +25,11 @@ export default function EstadisticaJugadorForm(){
     if(editingId){
       fetch('/api/estadisticasJugador/' + editingId).then(r=>r.json()).then(d=>{
         const data = d.data || {}
-        setTemporada(String(data.temporada || ''))
-        setGoles(String(data.goles || ''))
-        setAsistencias(String(data.asistencias || ''))
-        setAmarillas(String(data.amarillas || ''))
-        setRojas(String(data.rojas || ''))
+        setTemporada(String(data.temporada ?? ''))
+        setGoles(String(data.goles ?? ''))
+        setAsistencias(String(data.asistencias ?? ''))
+        setAmarillas(String(data.amarillas ?? ''))
+        setRojas(String(data.rojas ?? ''))
         setJugadorId(data.jugador?.id ?? data.jugador ?? '')
       }).catch(e=>setMsg(String(e)))
     }
@@ -59,29 +59,29 @@ export default function EstadisticaJugadorForm(){
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Temporada</span>
-            <input className="input" name="temporada" required value={temporada} onChange={e=>setTemporada(e.target.value)} />
+            <input className="input" type="number" min={0} name="temporada" required value={temporada} onChange={e=>setTemporada(e.target.value)} />
           </label>
           <label className="form__label">
             <span className="label__title">Goles</span>
-            <input className="input" name="goles" required value={goles} onChange={e=>setGoles(e.target.value)} />
+            <input className="input" type="number" min={0} name="goles" required value={goles} onChange={e=>setGoles(e.target.value)} />
           </label>
         </div>
 
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Asistencias</span>
-            <input className="input" name="asistencias" required value={asistencias} onChange={e=>setAsistencias(e.target.value)} />
+            <input className="input" type="number" min={0} name="asistencias" required value={asistencias} onChange={e=>setAsistencias(e.target.value)} />
           </label>
           <label className="form__label">
             <span className="label__title">Amarillas</span>
-            <input className="input" name="amarillas" required value={amarillas} onChange={e=>setAmarillas(e.target.value)} />
+            <input className="input" type="number" min={0} name="amarillas" required value={amarillas} onChange={e=>setAmarillas(e.target.value)} />
           </label>
         </div>
 
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Rojas</span>
-            <input className="input" name="rojas" required value={rojas} onChange={e=>setRojas(e.target.value)} />
+            <input className="input" type="number" min={0} name="rojas" required value={rojas} onChange={e=>setRojas(e.target.value)} />
           </label>
           <label className="form__label">
             <span className="label__title">Jugador</span>

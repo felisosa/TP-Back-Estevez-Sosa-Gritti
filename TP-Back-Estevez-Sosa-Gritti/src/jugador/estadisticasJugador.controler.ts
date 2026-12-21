@@ -1,9 +1,39 @@
-import { Request, Response } from "express"
+import { Request, Response, NextFunction } from "express"
 import { orm } from "../shared/db/orm.js";
 import { EstadisticaJugador } from "./estadisticaJugador.entity.js";
-import { t } from "@mikro-orm/core";
+import { Jugador } from "./jugador.entity.js";
 
 const em= orm.em
+
+const CAMPOS = ['temporada', 'goles', 'asistencias', 'amarillas', 'rojas', 'jugador']
+
+// Deja pasar solo los campos propios de la estadística (nunca el id) y revisa que sean números
+// enteros. Del jugador se acepta únicamente su id. Al crear son todos obligatorios; al editar,
+// solo se revisan los que vienen.
+async function sanitizeEstadisticaInput(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+        const input: Record<string, number> = {}
+        for (const campo of CAMPOS) {
+            const valor = req.body[campo]
+            if (valor === undefined && req.method !== 'POST') continue
+            const esNumero = typeof valor === 'number' || (typeof valor === 'string' && valor.trim() !== '')
+            const numero = Number(valor)
+            if (!esNumero || !Number.isInteger(numero) || numero < 0) {
+                res.status(400).json({ message: `El campo ${campo} debe ser un número entero, sin decimales ni negativos` })
+                return
+            }
+            input[campo] = numero
+        }
+        if (input.jugador !== undefined && await em.count(Jugador, { id: input.jugador }) === 0) {
+            res.status(400).json({ message: 'El jugador indicado no existe' })
+            return
+        }
+        req.body.sanitizedInput = input
+        next()
+    } catch (error:any) {
+        res.status(500).json({ message: 'Error interno del servidor', error: error.message })
+    }
+}
 
 async function findAll(req:Request, res:Response) {
     try {
@@ -58,7 +88,7 @@ async function findOne(req:Request,res:Response) {
 
 async function add(req:Request, res:Response) {
   try {
-      const estadistica = em.create(EstadisticaJugador, req.body)
+      const estadistica = em.create(EstadisticaJugador, req.body.sanitizedInput)
       await em.flush()
       res.status(201).json({message: 'Estadistica de jugador creado', data: estadistica});
   } catch (error:any) {
@@ -74,7 +104,7 @@ async function update (req:Request, res:Response) {
             res.status(404).json({ message: 'Estadistica de jugador no encontrado' });
             return;
         }
-        em.assign(estadistica, req.body);
+        em.assign(estadistica, req.body.sanitizedInput);
         await em.flush();
         res.status(200).json({ message: 'Estadistica de jugador actualizada', data: estadistica });
     } catch (error:any) {
@@ -95,4 +125,4 @@ async function remove(req:Request, res:Response){
 }
     
 
-export { findAll, findOne, add, update, remove }
+export { sanitizeEstadisticaInput, findAll, findOne, add, update, remove }

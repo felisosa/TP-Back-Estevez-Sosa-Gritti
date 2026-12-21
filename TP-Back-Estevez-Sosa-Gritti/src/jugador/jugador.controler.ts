@@ -4,9 +4,13 @@ import { Jugador } from "./jugador.entity.js";
 import { EstadisticaJugador } from "./estadisticaJugador.entity.js";
 import { Contrato } from "../contrato/contrato.entity.js";
 import { Lesion } from "../lesion/lesion.entity.js";
-import { Usuario } from "../usuario/usuario.entity.js";
+import { Rol, Usuario } from "../usuario/usuario.entity.js";
 import { describirAsociados } from "../shared/asociados.js";
 import { sinDni } from "../shared/sinDni.js";
+import { PASSWORD_MIN, emailEnUso, leerCuenta } from "../shared/cuenta.js";
+import { wrap } from "@mikro-orm/core";
+import bcrypt from "bcryptjs";
+import { MENSAJE_POSICION, normalizarPosicion } from "./posiciones.js";
 import multer from "multer"
 import fs from "node:fs"
 import path from "node:path"
@@ -39,7 +43,13 @@ const fotoUpload = multer({
     },
 })
 
-function sanitizeJugadorInput(req: Request, _res: Response, next: NextFunction) {
+function sanitizeJugadorInput(req: Request, res: Response, next: NextFunction) {
+    // al editar se puede no mandar la posición; al crear es obligatoria
+    const posicion = normalizarPosicion(req.body.posicion)
+    if (!posicion && (req.method === 'POST' || req.body.posicion !== undefined)) {
+        res.status(400).json({ message: MENSAJE_POSICION })
+        return
+    }
     // Map only allowed fields
     req.body.sanitizedInput = {
         nombre: req.body.nombre,
@@ -47,7 +57,7 @@ function sanitizeJugadorInput(req: Request, _res: Response, next: NextFunction) 
         dni: req.body.dni,
         edad: req.body.edad,
         numero: req.body.numero,
-        posicion: req.body.posicion,
+        posicion,
     };
     Object.keys(req.body.sanitizedInput).forEach((k) => {
         if (req.body.sanitizedInput[k] === undefined) delete req.body.sanitizedInput[k];
@@ -55,9 +65,17 @@ function sanitizeJugadorInput(req: Request, _res: Response, next: NextFunction) 
     next();
 }
 
+function responderError(res: Response, error: any): void {
+    if (error?.code === 'ER_DUP_ENTRY') {
+        res.status(409).json({ message: 'Ya existe un jugador con ese DNI o una cuenta con ese email' })
+        return
+    }
+    res.status(500).json({ message: 'Error interno del servidor', error: error.message })
+}
+
 async function findAll(req:Request, res:Response): Promise<void> {
     try {
-        // Allow optional filtering by posicion via query string: /api/jugadores?posicion=Delantero
+        // Allow optional filtering by posicion via query string: /api/jugadores?posicion=DELANTERO
         const { posicion } = req.query;
         const where: any = {};
         if (posicion) {
@@ -65,10 +83,15 @@ async function findAll(req:Request, res:Response): Promise<void> {
             where.posicion = String(posicion);
         }
         const jugadores = await em.find(Jugador, where)
-        // un jugador no ve el DNI de los demás
-        const data = req.user?.rol === 'jugador'
-            ? jugadores.map(j => j.id === req.user?.jugadorId ? j : sinDni(j))
-            : jugadores
+        if (req.user?.rol === 'jugador') {
+            // un jugador no ve el DNI ni la cuenta de los demás
+            const data = jugadores.map(j => j.id === req.user?.jugadorId ? j : sinDni(j))
+            res.status(200).json({message: 'Jugadores', data})
+            return
+        }
+        const usuarios = await em.find(Usuario, { jugador: { $ne: null } })
+        const emailPorJugador = new Map(usuarios.map(u => [u.jugador?.id, u.email]))
+        const data = jugadores.map(j => ({ ...wrap(j).toObject(), email: emailPorJugador.get(j.id) ?? null }))
         res.status(200).json({message: 'Jugadores', data})
     } catch (error:any) {
         res.status(500).json({message: error.message})
@@ -79,8 +102,12 @@ async function findOne(req:Request,res:Response): Promise<void> {
     try {
         const id = Number.parseInt(req.params.id)
         const jugador = await em.findOneOrFail(Jugador, {id})
-        const ocultarDni = req.user?.rol === 'jugador' && jugador.id !== req.user.jugadorId
-        res.status(200).json({message: 'Jugador encontrado', data: ocultarDni ? sinDni(jugador) : jugador})
+        if (req.user?.rol === 'jugador') {
+            res.status(200).json({message: 'Jugador encontrado', data: jugador.id === req.user.jugadorId ? jugador : sinDni(jugador)})
+            return
+        }
+        const usuario = await em.findOne(Usuario, { jugador: id })
+        res.status(200).json({message: 'Jugador encontrado', data: { ...wrap(jugador).toObject(), email: usuario?.email ?? null }})
     } catch (error:any) {
         if (error.name==='NotFoundError'){
             res.status(404).json({message: 'Jugador no encontrado'});
@@ -90,17 +117,40 @@ async function findOne(req:Request,res:Response): Promise<void> {
     }
 }
 
+// Al crear una cuenta hacen falta los dos datos. Devuelve el mensaje de error, o null si está bien.
+async function validarCuentaNueva(email: string, password: string): Promise<{ status: number; message: string } | null> {
+    if (!email || password.length < PASSWORD_MIN) {
+        return { status: 400, message: `Para crear la cuenta se requiere email y una contraseña de al menos ${PASSWORD_MIN} caracteres` }
+    }
+    if (await emailEnUso(email)) {
+        return { status: 409, message: 'Ya existe un usuario con ese email' }
+    }
+    return null
+}
+
+// La cuenta es opcional. Si se manda, se guarda junto con el jugador: un solo flush es una sola
+// transacción, así que si falla uno no queda guardado el otro.
 async function add(req:Request, res:Response): Promise<void> {
     try {
-        const payload = req.body.sanitizedInput ?? req.body;
-        const jugador = em.create(Jugador, payload)
+        const { email, password } = leerCuenta(req)
+        if (email || password) {
+            const error = await validarCuentaNueva(email, password)
+            if (error) {
+                res.status(error.status).json({ message: error.message })
+                return
+            }
+        }
+        const jugador = em.create(Jugador, req.body.sanitizedInput)
+        if (email) em.create(Usuario, { email, password: await bcrypt.hash(password, 10), rol: Rol.JUGADOR, jugador })
         await em.flush()
-        res.status(201).json({message: 'Jugador creado', data: jugador})
+        res.status(201).json({message: 'Jugador creado', data: { ...wrap(jugador).toObject(), email: email || null }})
     } catch (error:any) {
-        res.status(500).json({message: 'Error interno del servidor', error: error.message})
+        responderError(res, error)
     }
 }
 
+// Además de los datos del jugador, permite crearle la cuenta si no tenía. Cambiar el email o la
+// contraseña de una cuenta que ya existe es solo del admin: si no, un DT podría entrar como el jugador.
 async function update (req:Request, res:Response): Promise<void> {
     try {
         const id = Number.parseInt(req.params.id);
@@ -109,12 +159,41 @@ async function update (req:Request, res:Response): Promise<void> {
             res.status(404).json({ message: 'Jugador no encontrado' });
             return;
         }
-        const payload = req.body.sanitizedInput ?? req.body;
-        em.assign(jugador, payload);
+        const { email, password } = leerCuenta(req)
+        const usuario = await em.findOne(Usuario, { jugador: id })
+        if (usuario) {
+            const cambiaCuenta = Boolean(password) || (Boolean(email) && email !== usuario.email)
+            if (cambiaCuenta && req.user?.rol !== 'admin') {
+                res.status(403).json({ message: 'Solo un administrador puede cambiar el email o la contraseña de una cuenta' })
+                return
+            }
+            if (password && password.length < PASSWORD_MIN) {
+                res.status(400).json({ message: `La contraseña debe tener al menos ${PASSWORD_MIN} caracteres` })
+                return
+            }
+            if (email && await emailEnUso(email, usuario.id)) {
+                res.status(409).json({ message: 'Ya existe un usuario con ese email' })
+                return
+            }
+        } else if (email || password) {
+            const error = await validarCuentaNueva(email, password)
+            if (error) {
+                res.status(error.status).json({ message: error.message })
+                return
+            }
+        }
+
+        em.assign(jugador, req.body.sanitizedInput);
+        if (usuario) {
+            if (email) usuario.email = email
+            if (password) usuario.password = await bcrypt.hash(password, 10)
+        } else if (email) {
+            em.create(Usuario, { email, password: await bcrypt.hash(password, 10), rol: Rol.JUGADOR, jugador })
+        }
         await em.flush();
-        res.status(200).json({ message: 'Jugador actualizado', data: jugador });
+        res.status(200).json({ message: 'Jugador actualizado', data: { ...wrap(jugador).toObject(), email: email || (usuario?.email ?? null) } });
     } catch (error:any) {
-        res.status(500).json({ message: 'Error interno del servidor', error: error.message });
+        responderError(res, error)
     }
 }
 

@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import Icono from '../components/Icono'
+import SelectPosicion from '../components/SelectPosicion'
+import { POSICIONES } from '../posiciones'
+import { useSession } from '../session'
 
 export default function JugadorForm(){
   const params = useParams()
   const navigate = useNavigate()
   const editingId = params.id ? Number(params.id) : null
+  const { esAdmin } = useSession()
 
   const [nombre, setNombre] = useState('')
   const [apellido, setApellido] = useState('')
@@ -13,6 +17,13 @@ export default function JugadorForm(){
   const [edad, setEdad] = useState('')
   const [numero, setNumero] = useState('')
   const [posicion, setPosicion] = useState('')
+  // texto libre de jugadores cargados antes de que hubiera una lista fija
+  const [posicionVieja, setPosicionVieja] = useState('')
+
+  // emailActual: el de la cuenta ya guardada; vacío si el jugador no tiene cuenta
+  const [emailActual, setEmailActual] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   const [fotoActual, setFotoActual] = useState<string>('')
   const [fotoFile, setFotoFile] = useState<File | null>(null)
@@ -30,8 +41,13 @@ export default function JugadorForm(){
         setDni(data.dni || '')
         setEdad(String(data.edad || ''))
         setNumero(String(data.numero || ''))
-        setPosicion(data.posicion || '')
+        const actual = String(data.posicion || '').trim().toUpperCase()
+        const enLista = POSICIONES.includes(actual)
+        setPosicion(enLista ? actual : '')
+        setPosicionVieja(enLista ? '' : data.posicion || '')
         setFotoActual(data.foto || '')
+        setEmail(data.email || '')
+        setEmailActual(data.email || '')
       }).catch(e=>setMsg(String(e)))
     }
   },[editingId])
@@ -56,7 +72,7 @@ export default function JugadorForm(){
 
   async function onSubmit(e: React.FormEvent){
     e.preventDefault(); setMsg(''); setOut(null)
-    const payload = { nombre: String(nombre).trim(), apellido: String(apellido).trim(), dni: String(dni).trim(), edad: String(edad).trim(), numero: String(numero).trim(), posicion: String(posicion).trim() }
+    const payload = { nombre: String(nombre).trim(), apellido: String(apellido).trim(), dni: String(dni).trim(), edad: String(edad).trim(), numero: String(numero).trim(), posicion, email: email.trim(), password: password.trim() }
     try{
       const url = editingId ? '/api/jugadores/' + editingId : '/api/jugadores'
       const method = editingId ? 'PUT' : 'POST'
@@ -64,13 +80,16 @@ export default function JugadorForm(){
       const data = await res.json()
       if(!res.ok) throw new Error(data.message || 'Error en el servidor')
 
+      setPassword('')
+      if(editingId) setEmailActual(data.data?.email || '')
+
       const savedId = editingId ?? data.data?.id
       if(savedId && fotoFile){
         await subirFoto(savedId)
       }
 
       setOut(data)
-      if(!editingId){ setNombre(''); setApellido(''); setDni(''); setEdad(''); setNumero(''); setPosicion(''); setFotoFile(null); setFotoPreview('') }
+      if(!editingId){ setNombre(''); setApellido(''); setDni(''); setEdad(''); setNumero(''); setPosicion(''); setEmail(''); setFotoFile(null); setFotoPreview('') }
     }catch(err:any){ setMsg(err.message || String(err)) }
   }
 
@@ -114,7 +133,8 @@ export default function JugadorForm(){
         <div className="grid grid-2">
           <label className="form__label">
             <span className="label__title">Posición</span>
-            <input className="input" name="posicion" required value={posicion} onChange={e=>setPosicion(e.target.value)} />
+            <SelectPosicion value={posicion} onChange={setPosicion} />
+            {posicionVieja && !posicion && <span className="form__hint">Antes decía "{posicionVieja}". Elegí la que corresponda.</span>}
           </label>
           <div></div>
         </div>
@@ -132,6 +152,24 @@ export default function JugadorForm(){
             )}
           </div>
         </div>
+
+        {emailActual && !esAdmin ? (
+          <p className="form__hint">Inicia sesión con {emailActual}. Solo un administrador puede cambiar el email o la contraseña.</p>
+        ) : (
+          <>
+            <div className="grid grid-2">
+              <label className="form__label">
+                <span className="label__title">Email de la cuenta</span>
+                <input className="input" type="email" name="email" autoComplete="off" required={Boolean(emailActual || password)} value={email} onChange={e=>setEmail(e.target.value)} />
+              </label>
+              <label className="form__label">
+                <span className="label__title">{emailActual ? 'Contraseña nueva (vacía = no cambia)' : 'Contraseña inicial'}</span>
+                <input className="input" type="password" name="password" autoComplete="new-password" minLength={6} required={!emailActual && Boolean(email)} value={password} onChange={e=>setPassword(e.target.value)} />
+              </label>
+            </div>
+            {!emailActual && <p className="form__hint">{editingId ? 'Este jugador no tiene cuenta para iniciar sesión.' : 'La cuenta es opcional.'} Completá email y contraseña si querés crearle una.</p>}
+          </>
+        )}
 
         <div className="form__actions">
           <button className="btn btn--primary" type="submit">{editingId ? 'Guardar' : 'Crear'}</button>

@@ -6,9 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview",
-  "build:css": "sass src/styles:../TP-Back-Estevez-Sosa-Gritti/public/css --no-source-map",
-  "watch:css": "sass --watch src/styles:../TP-Back-Estevez-Sosa-Gritti/public/css --no-source-map"
+    "preview": "vite preview"
   },
   "dependencies": {
     "react": "18.3.1",

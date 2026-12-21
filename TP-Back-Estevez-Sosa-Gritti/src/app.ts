@@ -32,8 +32,8 @@ app.use(cors())
 // La app de React compilada
 app.use(Express.static(FRONT_DIST))
 
-// Fotos subidas (public/uploads) y formularios HTML viejos
-app.use(Express.static(path.join(__dirname, '..', 'public')))
+// Fotos subidas
+app.use('/uploads', Express.static(path.join(__dirname, '..', 'public', 'uploads')))
     
 app.use((req,res, next) => {
     

@@ -7,22 +7,9 @@ import { Contrato } from "../contrato/contrato.entity.js";
 import { Usuario, Rol } from "../usuario/usuario.entity.js";
 import { describirAsociados } from "../shared/asociados.js";
 import { sinDni } from "../shared/sinDni.js";
+import { PASSWORD_MIN, emailEnUso, leerCuenta } from "../shared/cuenta.js";
 
 const em = orm.em
-
-const PASSWORD_MIN = 6
-
-// Datos de la cuenta de login del DT. Van aparte de sanitizedInput porque no son campos de Dt.
-function leerCuenta(req: Request) {
-    const email = typeof req.body.email === 'string' ? req.body.email.trim() : ''
-    const password = typeof req.body.password === 'string' ? req.body.password.trim() : ''
-    return { email, password }
-}
-
-async function emailEnUso(email: string, exceptoUsuarioId?: number): Promise<boolean> {
-    const usuario = await em.findOne(Usuario, { email })
-    return usuario !== null && usuario.id !== exceptoUsuarioId
-}
 
 function responderError(res: Response, error: any): void {
     if (error?.code === 'ER_DUP_ENTRY') {

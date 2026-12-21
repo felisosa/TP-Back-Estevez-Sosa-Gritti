@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/auth.scss'
+import SelectPosicion from '../components/SelectPosicion'
 
 export default function UsuarioRegisterForm() {
   const navigate = useNavigate()
@@ -27,7 +28,7 @@ export default function UsuarioRegisterForm() {
       dni: String(dni).trim(),
       edad: Number(edad),
       numero: Number(numero),
-      posicion: String(posicion).trim(),
+      posicion,
     }
 
     try {
@@ -94,7 +95,7 @@ export default function UsuarioRegisterForm() {
           </label>
           <label className="form__label">
             <span className="label__title">Posición</span>
-            <input className="input" required value={posicion} onChange={e => setPosicion(e.target.value)} />
+            <SelectPosicion value={posicion} onChange={setPosicion} />
           </label>
         </div>
 

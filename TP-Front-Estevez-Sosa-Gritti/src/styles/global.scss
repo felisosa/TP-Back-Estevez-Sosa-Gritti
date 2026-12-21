@@ -275,9 +275,17 @@ abbr { text-decoration: none; }
   a { text-decoration: none; &:hover { text-decoration: underline; } }
 }
 .cifras--fila {
-  grid-template-columns: 3fr 3fr 7fr;
+  grid-template-columns: auto auto 1fr;
+  column-gap: clamp(0.9rem, 4vw, 3rem);
   div + div { padding: 0 0 0 1rem; border-top: 0; border-left: 1px solid $linea; }
   dd { font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.25rem); }
+}
+/* en pantallas muy angostas la posición va en su propio renglón */
+@media (max-width: 359px) {
+  .cifras--fila {
+    grid-template-columns: 1fr 1fr;
+    div:last-child { grid-column: 1 / -1; padding-left: 0; border-left: 0; }
+  }
 }
 
 /* tarjeta grande del jugador */
@@ -427,6 +435,7 @@ abbr { text-decoration: none; }
 
 .form__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .form__hint { color: $tinta-suave; }
+.form__label .form__hint { display: block; margin-top: 0.35rem; font-size: 0.9rem; }
 
 .form__error, .form__success {
   display: flex;

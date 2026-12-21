@@ -19,7 +19,8 @@ type Props = {
   puedeEditar: boolean
   nuevo: { to: string; texto: string }
   editar: (item: any) => string
-  filtro?: { parametro: string; placeholder: string }
+  // con opciones se muestra un desplegable; sin opciones, un campo de texto
+  filtro?: { parametro: string; placeholder: string; opciones?: string[] }
 }
 
 // Pantalla de listado común a todos los módulos: tabla en escritorio y tarjetas en celular.
@@ -66,7 +67,16 @@ export default function Listado({ titulo, api, columnas, vacio, nombrar, puedeEd
         {puedeEditar && <Link to={nuevo.to} className="btn btn--primary"><Icono nombre="sumar" /> {nuevo.texto}</Link>}
       </div>
 
-      {filtro && (
+      {filtro?.opciones && (
+        <div className="filter-row">
+          <select className="input" aria-label="Filtrar" value={aplicado} onChange={e=>load(e.target.value)}>
+            <option value="">{filtro.placeholder}</option>
+            {filtro.opciones.map(o => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </div>
+      )}
+
+      {filtro && !filtro.opciones && (
         <form className="filter-row" role="search" onSubmit={e=>{ e.preventDefault(); load(texto.trim()) }}>
           <input className="input" aria-label={filtro.placeholder} placeholder={filtro.placeholder} value={texto} onChange={e=>setTexto(e.target.value)} />
           <button className="btn btn--suave" type="submit"><Icono nombre="buscar" /> Buscar</button>

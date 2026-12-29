@@ -12,6 +12,12 @@
   p { max-width: 48ch; margin-top: 0.6rem; font-size: 1.1rem; }
 }
 
+.home__citacion {
+  margin-bottom: 1rem;
+  .enlace { display: inline-block; margin-top: 0.5rem; }
+  .mi-citacion { margin-top: 0.35rem; }
+}
+
 .home__grilla {
   display: grid;
   gap: 1rem;

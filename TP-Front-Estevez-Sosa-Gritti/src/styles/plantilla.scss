@@ -86,6 +86,15 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   font-weight: 700;
   line-height: 1.5;
 }
+.ficha-campo__va {
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  background: $ok;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
 .ficha-campo--no .escudo { background: $peligro-suave; img { filter: grayscale(1); opacity: 0.6; } }
 
 .es-elegido .escudo { background: $acento; color: #fff; }
@@ -96,6 +105,21 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   z-index: 50;
   transform: translate(-50%, -60%) scale(1.1);
   pointer-events: none;
+}
+
+/* ---------- banco de suplentes ---------- */
+.plantilla__respuestas { margin: -0.4rem 0 0.75rem; color: $tinta-suave; }
+.plantilla__citacion { max-width: 860px; margin: 0 auto 1rem; }
+.banco {
+  margin-top: 1rem;
+  padding: 1rem;
+  small { color: $tinta-suave; font-weight: 500; }
+  ul { display: flex; flex-wrap: wrap; gap: 0.75rem 0.25rem; margin-top: 0.75rem; }
+  .campo__puesto { position: static; transform: none; }
+  .escudo { background: $tinta; color: #fff; }
+  .ficha-campo--vacia .escudo { background: rgba($tinta, 0.35); }
+  .ficha-campo--no .escudo { background: $peligro-suave; color: $tinta; }
+  .es-elegido .escudo { background: $acento; color: #fff; }
 }
 
 /* ---------- formaciones ---------- */
@@ -167,7 +191,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   .campo { aspect-ratio: 1 / 0.8; }
   .escudo { width: 54px; height: 62px; font-size: 1.4rem; }
   .ficha-campo { width: 96px; }
-  .ficha-campo__nombre, .ficha-campo__motivo { font-size: 0.8rem; }
+  .ficha-campo__nombre, .ficha-campo__motivo, .ficha-campo__va { font-size: 0.8rem; }
   .suplente .escudo { width: 42px; height: 48px; font-size: 1.15rem; }
 }
 

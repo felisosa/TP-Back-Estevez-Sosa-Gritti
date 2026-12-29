@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../styles/home.scss'
+import MiCitacion, { type Citacion } from '../components/MiCitacion'
 import { Cancha } from '../components/Paisaje'
 import Perfil from '../components/Perfil'
-import { aFecha, fechaCorta, hoy } from '../fechas'
+import { aFecha, fechaCorta } from '../fechas'
+import { describirPartido, porJugarse, type Partido } from '../partidos'
 import { useSession } from '../session'
 
-type Datos = { jugadores: any[]; equipos: any[]; partidos: any[]; estadisticas: any[]; lesiones: any[] }
+type Datos = { jugadores: any[]; equipos: any[]; partidos: any[]; estadisticas: any[]; lesiones: any[]; proximosPropios: Proximo[] }
+// la citación llega solo cuando el que pide es un jugador
+type Proximo = Partido & { miCitacion?: Citacion | null }
 
 async function pedir(api: string): Promise<any[]> {
   const res = await fetch(api)
@@ -30,8 +34,8 @@ export default function Home(){
   const [msg, setMsg] = useState('')
 
   useEffect(()=>{
-    Promise.all([pedir('/api/jugadores'), pedir('/api/equipos'), pedir('/api/partido'), pedir('/api/estadisticasJugador'), pedir('/api/lesiones')])
-      .then(([jugadores, equipos, partidos, estadisticas, lesiones]) => setDatos({ jugadores, equipos, partidos, estadisticas, lesiones }))
+    Promise.all([pedir('/api/jugadores'), pedir('/api/equipos'), pedir('/api/partido'), pedir('/api/estadisticasJugador'), pedir('/api/lesiones'), pedir('/api/plantillas')])
+      .then(([jugadores, equipos, partidos, estadisticas, lesiones, proximosPropios]) => setDatos({ jugadores, equipos, partidos, estadisticas, lesiones, proximosPropios }))
       .catch(err => setMsg(err.message || String(err)))
   }, [])
 
@@ -41,9 +45,14 @@ export default function Home(){
   const propio = user?.jugadorId ? jugadorPorId.get(user.jugadorId) : undefined
 
   const proximos = datos.partidos
-    .filter(p => p.fecha >= hoy())
+    .filter(porJugarse)
     .sort((a, b) => (a.fecha + a.horario).localeCompare(b.fecha + b.horario))
     .slice(0, 4)
+
+  // vienen ordenados por fecha: el primero es el más próximo. El resto se responde desde Partidos
+  const citado = datos.proximosPropios.find(p => p.miCitacion && porJugarse(p))
+  const responder = (partido: number, miCitacion: Citacion) =>
+    setDatos(d => d && { ...d, proximosPropios: d.proximosPropios.map(p => p.id === partido ? { ...p, miCitacion } : p) })
 
   const enCurso = datos.lesiones
     .filter(l => !l.fechaFin)
@@ -76,6 +85,14 @@ export default function Home(){
           ? <>El próximo partido es el {aFecha(proximos[0].fecha).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}{proximos[0].rival && ` contra ${proximos[0].rival}`}.</>
           : 'No hay partidos programados.'}</p>
       </header>
+
+      {citado?.miCitacion && (
+        <section className="tarjeta home__citacion">
+          <h2>Tu próxima citación</h2>
+          <Link to={`/plantilla/${citado.id}`} className="enlace">{describirPartido(citado)}</Link>
+          <MiCitacion partidoId={citado.id} citacion={citado.miCitacion} onCambio={c => responder(citado.id, c)} />
+        </section>
+      )}
 
       <div className="home__grilla">
         <section className="tarjeta home__club">

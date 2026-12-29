@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import '../styles/plantilla.scss'
+import { guardarEn, pedir } from '../api'
 import Campo, { proyectar } from '../components/Campo'
 import Icono from '../components/Icono'
-import { aFecha, hoy } from '../fechas'
+import MiCitacion, { type Citacion } from '../components/MiCitacion'
 import { FORMACIONES, lugares } from '../formaciones'
+import { describirPartido, type Partido } from '../partidos'
 import { POSICIONES } from '../posiciones'
 import { useSession } from '../session'
 
@@ -16,24 +18,30 @@ type Jugador = {
   posicion: string
   foto: string | null
   motivos: { tipo: string; texto: string }[]
+  // solo los reciben el DT y el admin; null si todavía no está citado
+  respuesta?: Citacion['respuesta'] | null
+  tieneCuenta?: boolean
 }
-type Partido = { id: number; rival: string; fecha: string; horario: string; lugar: string; equipo: { nombre: string } }
-type Seleccion = { jugador: number } | { puesto: number } | null
+// un puesto de la cancha, el banco, o null si no está citado
+type Destino = number | 'banco' | null
+type Seleccion = { jugador: number } | { destino: number | 'banco' } | null
+// titulares en sus puestos y suplentes
+type Equipo = { puestos: (number | null)[]; banco: number[] }
 
-const VACIOS: (number | null)[] = Array(11).fill(null)
+const VACIO: Equipo = { puestos: Array(11).fill(null), banco: [] }
 const PIXELES_PARA_ARRASTRAR = 6
 
-const describirPartido = (p: Partido) =>
-  `${p.equipo.nombre} vs. ${p.rival || 'a definir'} · ${aFecha(p.fecha).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })}`
-
-// Ubica a un jugador en un puesto (o lo saca, si destino es null). Si el puesto estaba ocupado, se intercambian.
-function mover(puestos: (number | null)[], jugador: number, destino: number | null): (number | null)[] {
+// Lleva a un jugador a un puesto o al banco, o lo saca. Si el puesto estaba ocupado, se intercambian.
+function mover({ puestos, banco }: Equipo, jugador: number, destino: Destino): Equipo {
+  if(destino === 'banco' && banco.includes(jugador)) return { puestos, banco }
   const nuevos = [...puestos]
   const origen = nuevos.indexOf(jugador)
-  const desplazado = destino === null ? null : nuevos[destino]
-  if (origen >= 0) nuevos[origen] = desplazado
-  if (destino !== null) nuevos[destino] = jugador
-  return nuevos
+  const desplazado = typeof destino === 'number' ? nuevos[destino] : null
+  if(origen >= 0) nuevos[origen] = desplazado
+  if(typeof destino === 'number') nuevos[destino] = jugador
+  const suplentes = banco.flatMap(id => id !== jugador ? [id] : desplazado !== null ? [desplazado] : [])
+  if(destino === 'banco') suplentes.push(jugador)
+  return { puestos: nuevos, banco: suplentes }
 }
 
 export default function Plantilla(){
@@ -45,7 +53,9 @@ export default function Plantilla(){
   const [partido, setPartido] = useState<Partido | null>(null)
   const [jugadores, setJugadores] = useState<Jugador[]>([])
   const [formacion, setFormacion] = useState(FORMACIONES[0])
-  const [puestos, setPuestos] = useState(VACIOS)
+  const [equipo, setEquipo] = useState(VACIO)
+  const [abierta, setAbierta] = useState(false)
+  const [miCitacion, setMiCitacion] = useState<Citacion | null>(null)
   const [guardado, setGuardado] = useState('')
 
   const [seleccion, setSeleccion] = useState<Seleccion>(null)
@@ -56,9 +66,13 @@ export default function Plantilla(){
   const [ok, setOk] = useState(false)
 
   const partidoId = id ? Number(id) : partidos?.[0]?.id
-  const actual = JSON.stringify([formacion, puestos])
+  const { puestos, banco } = equipo
+  const citados = [...puestos.filter(p => p !== null), ...banco]
+  const actual = JSON.stringify([formacion, equipo])
   const hayCambios = guardado !== '' && guardado !== actual
-  const editable = puedeEditar && partido !== null && partido.fecha >= hoy()
+  // las plantillas guardadas antes de que existieran las citaciones se pueden volver a guardar para citar
+  const faltaCitar = jugadores.some(j => citados.includes(j.id) && !j.respuesta)
+  const editable = puedeEditar && partido !== null && abierta
 
   useEffect(()=>{
     pedir('/api/plantillas').then(setPartidos).catch(err=>setMsg(err.message))
@@ -68,29 +82,27 @@ export default function Plantilla(){
     if(!partidoId) return
     let vigente = true
     setMsg(''); setOk(false); setSeleccion(null); setPartido(null)
-    pedir('/api/plantillas/' + partidoId).then(data=>{
-      if(!vigente) return
-      setPartido(data.partido)
-      setJugadores(data.jugadores)
-      setFormacion(data.formacion)
-      setPuestos(data.puestos)
-      setGuardado(JSON.stringify([data.formacion, data.puestos]))
-    }).catch(err=>{ if(vigente) setMsg(err.message) })
+    pedir('/api/plantillas/' + partidoId).then(data=>{ if(vigente) mostrar(data) }).catch(err=>{ if(vigente) setMsg(err.message) })
     return ()=>{ vigente = false }
   }, [partidoId])
 
-  async function pedir(url: string, opciones?: RequestInit){
-    const res = await fetch(url, opciones)
-    const data = await res.json()
-    if(!res.ok) throw new Error(data.message || 'Error en el servidor')
-    return data.data
+  function mostrar(data: any){
+    const cargado: Equipo = { puestos: data.puestos, banco: data.suplentes }
+    setPartido(data.partido)
+    setAbierta(data.abierta)
+    setJugadores(data.jugadores)
+    setFormacion(data.formacion)
+    setEquipo(cargado)
+    setMiCitacion(data.miCitacion ?? null)
+    setGuardado(JSON.stringify([data.formacion, cargado]))
   }
 
   async function guardar(){
     setMsg(''); setOk(false)
     try{
-      await pedir('/api/plantillas/' + partidoId, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ formacion, puestos }) })
-      setGuardado(actual)
+      await guardarEn('/api/plantillas/' + partidoId, { formacion, puestos, suplentes: banco })
+      mostrar(await pedir('/api/plantillas/' + partidoId))
+      setSeleccion(null)
       setOk(true)
     }catch(err:any){ setMsg(err.message || String(err)) }
   }
@@ -100,9 +112,10 @@ export default function Plantilla(){
     navigate('/plantilla/' + nuevo)
   }
 
-  function ubicar(jugador: number, destino: number | null){
-    setPuestos(p => mover(p, jugador, destino))
-    setSeleccion(null)
+  function ubicar(jugador: number, destino: Destino){
+    setEquipo(e => mover(e, jugador, destino))
+    // con el banco elegido se pueden sumar varios seguidos
+    setSeleccion(s => destino === 'banco' && s && 'destino' in s ? s : null)
     setOk(false)
   }
 
@@ -112,13 +125,23 @@ export default function Plantilla(){
     const ocupante = puestos[puesto]
     if(seleccion && 'jugador' in seleccion && seleccion.jugador !== ocupante) ubicar(seleccion.jugador, puesto)
     else if(seleccion) setSeleccion(null)
-    else setSeleccion(ocupante !== null ? { jugador: ocupante } : { puesto })
+    else setSeleccion(ocupante !== null ? { jugador: ocupante } : { destino: puesto })
   }
 
-  function tocarSuplente(jugador: Jugador){
-    if(huboArrastre.current || jugador.motivos.length > 0) return
-    if(seleccion && 'puesto' in seleccion) ubicar(jugador.id, seleccion.puesto)
-    else setSeleccion(seleccion && seleccion.jugador === jugador.id ? null : { jugador: jugador.id })
+  function tocarBanco(){
+    if(seleccion && 'jugador' in seleccion) ubicar(seleccion.jugador, 'banco')
+    else setSeleccion(seleccion?.destino === 'banco' ? null : { destino: 'banco' })
+  }
+
+  // un jugador de la lista o del banco
+  function tocarJugador(jugador: Jugador){
+    const enBanco = banco.includes(jugador.id)
+    if(huboArrastre.current || (jugador.motivos.length > 0 && !enBanco)) return
+    if(!seleccion) return setSeleccion({ jugador: jugador.id })
+    if('destino' in seleccion) return ubicar(jugador.id, seleccion.destino)
+    const puesto = puestos.indexOf(seleccion.jugador)
+    if(puesto >= 0) ubicar(jugador.id, puesto)
+    else setSeleccion(seleccion.jugador === jugador.id ? null : { jugador: jugador.id })
   }
 
   // ---- arrastrar: con eventos de puntero, que sirven igual para mouse y para el dedo
@@ -135,8 +158,8 @@ export default function Plantilla(){
     const alSoltar = (ev: PointerEvent) => {
       terminar()
       if(!huboArrastre.current) return
-      const destino = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-puesto], [data-suplentes]')
-      if(destino) ubicar(jugador, destino.dataset.puesto ? Number(destino.dataset.puesto) : null)
+      const destino = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>('[data-destino]')?.dataset.destino
+      if(destino) ubicar(jugador, destino === 'banco' ? 'banco' : destino === 'lista' ? null : Number(destino))
     }
     const terminar = () => {
       window.removeEventListener('pointermove', alMover)
@@ -153,10 +176,14 @@ export default function Plantilla(){
 
   const porId = new Map(jugadores.map(j => [j.id, j]))
   const cantidad = puestos.filter(p => p !== null).length
-  const suplentes = jugadores
-    .filter(j => !puestos.includes(j.id))
+  const enBanco = banco.flatMap(id => porId.get(id) ?? [])
+  const responden = (r: Citacion['respuesta']) => jugadores.filter(j => citados.includes(j.id) && (j.respuesta ?? 'pendiente') === r)
+  const sinCuenta = responden('pendiente').filter(j => !j.tieneCuenta).length
+  const sinCitar = jugadores
+    .filter(j => !citados.includes(j.id))
     .sort((a, b) => a.motivos.length - b.motivos.length || POSICIONES.indexOf(a.posicion) - POSICIONES.indexOf(b.posicion) || a.apellido.localeCompare(b.apellido))
   const elegido = seleccion && 'jugador' in seleccion ? porId.get(seleccion.jugador) : undefined
+  const eligiendoBanco = seleccion !== null && 'destino' in seleccion && seleccion.destino === 'banco'
   const arrastrado = arrastre ? porId.get(arrastre.jugador) : undefined
 
   return (
@@ -180,9 +207,19 @@ export default function Plantilla(){
         </p>
       )}
 
-      {partido && !editable && cantidad === 0 && <p className="tarjeta vacio">El DT todavía no armó la plantilla para este partido.</p>}
+      {partido && !editable && citados.length === 0 && <p className="tarjeta vacio">El DT todavía no armó la plantilla para este partido.</p>}
 
-      {partido && (editable || cantidad > 0) && (
+      {partido && !puedeEditar && citados.length > 0 && (
+        <section className="tarjeta plantilla__citacion">
+          {!miCitacion
+            ? <p>No estás citado para este partido.</p>
+            : abierta
+              ? <MiCitacion partidoId={partido.id} citacion={miCitacion} onCambio={setMiCitacion} />
+              : <p>Estuviste citado como <strong>{miCitacion.rol}</strong>.</p>}
+        </section>
+      )}
+
+      {partido && (editable || citados.length > 0) && (
         <div className={`plantilla ${editable ? '' : 'plantilla--lectura'}`}>
           {editable && (
             <section className="tarjeta plantilla__formaciones">
@@ -210,13 +247,18 @@ export default function Plantilla(){
               <span>{cantidad} de 11</span>
               {editable && (
                 <>
-                  {elegido && puestos.includes(elegido.id) && <button className="btn btn--danger" onClick={()=>ubicar(elegido.id, null)}>Sacar a {elegido.apellido}</button>}
-                  <button className="btn btn--primary plantilla__guardar" disabled={!hayCambios} onClick={guardar}>Guardar</button>
+                  {elegido && citados.includes(elegido.id) && <button className="btn btn--danger" onClick={()=>ubicar(elegido.id, null)}>Sacar a {elegido.apellido}</button>}
+                  <button className="btn btn--primary plantilla__guardar" disabled={!hayCambios && !faltaCitar} onClick={guardar}>Guardar</button>
                 </>
               )}
             </div>
+            {puedeEditar && citados.length > 0 && (
+              <p className="plantilla__respuestas">
+                {responden('confirmado').length} {responden('confirmado').length === 1 ? 'va' : 'van'} · {responden('rechazado').length} no {responden('rechazado').length === 1 ? 'va' : 'van'} · {responden('pendiente').length} sin responder{sinCuenta > 0 && ` (${sinCuenta} sin cuenta)`}
+              </p>
+            )}
             {msg && <p className="form__error" role="alert">{msg}</p>}
-            {ok && <p className="form__success" role="status"><Icono nombre="ok" /> Plantilla guardada. Ya la pueden ver los jugadores.</p>}
+            {ok && <p className="form__success" role="status"><Icono nombre="ok" /> Plantilla guardada. Los titulares y suplentes ya están citados.</p>}
 
             <div className="campo">
               <Campo />
@@ -224,7 +266,7 @@ export default function Plantilla(){
                 const { left, top } = proyectar(lugar.x, lugar.y)
                 const id = puestos[i]
                 const jugador = id === null ? undefined : porId.get(id)
-                const marcado = seleccion !== null && ('puesto' in seleccion ? seleccion.puesto === i : seleccion.jugador === id)
+                const marcado = seleccion !== null && ('destino' in seleccion ? seleccion.destino === i : seleccion.jugador === id)
                 const contenido = jugador
                   ? <Ficha jugador={jugador} />
                   : <span className="ficha-campo ficha-campo--vacia"><span className="escudo">{editable && <Icono nombre="sumar" />}</span><span className="ficha-campo__nombre">{lugar.nombre}</span></span>
@@ -233,7 +275,7 @@ export default function Plantilla(){
                 if(!editable) return <div key={i} className={clase} style={estilo}>{contenido}</div>
                 return (
                   <button
-                    key={i} type="button" className={clase} style={estilo} data-puesto={i}
+                    key={i} type="button" className={clase} style={estilo} data-destino={i}
                     aria-pressed={marcado}
                     aria-label={jugador ? `${lugar.nombre}: ${jugador.nombre} ${jugador.apellido}${jugador.motivos.length ? '. No disponible. ' + jugador.motivos.map(m => m.texto).join('. ') : ''}` : `${lugar.nombre}: vacío`}
                     onPointerDown={jugador && (e => empezarArrastre(e, jugador.id))}
@@ -244,15 +286,46 @@ export default function Plantilla(){
                 )
               })}
             </div>
+
+            {(editable || banco.length > 0) && (
+              <div className="tarjeta banco" data-destino="banco">
+                <h2>Suplentes <small>{banco.length}</small></h2>
+                <ul>
+                  {enBanco.map(j => (
+                    <li key={j.id}>
+                      {editable ? (
+                        <button
+                          type="button" className={`campo__puesto ${elegido?.id === j.id ? 'es-elegido' : ''} ${arrastre?.jugador === j.id ? 'es-arrastrado' : ''}`}
+                          aria-pressed={elegido?.id === j.id}
+                          aria-label={`Suplente: ${j.nombre} ${j.apellido}${j.motivos.length ? '. No disponible. ' + j.motivos.map(m => m.texto).join('. ') : ''}`}
+                          onPointerDown={e => empezarArrastre(e, j.id)}
+                          onClick={()=>tocarJugador(j)}
+                        >
+                          <Ficha jugador={j} />
+                        </button>
+                      ) : <Ficha jugador={j} />}
+                    </li>
+                  ))}
+                  {editable && (
+                    <li>
+                      <button type="button" className={`campo__puesto ${eligiendoBanco ? 'es-elegido' : ''}`} aria-pressed={eligiendoBanco} onClick={tocarBanco}>
+                        <span className="ficha-campo ficha-campo--vacia"><span className="escudo"><Icono nombre="sumar" /></span><span className="ficha-campo__nombre">Suplente</span></span>
+                      </button>
+                    </li>
+                  )}
+                </ul>
+                {eligiendoBanco && <p className="form__hint">Tocá en la lista a los que van al banco. Podés sumar varios.</p>}
+              </div>
+            )}
           </section>
 
           {editable && (
-            <section className="tarjeta plantilla__jugadores" data-suplentes>
+            <section className="tarjeta plantilla__jugadores" data-destino="lista">
               <h2>Jugadores</h2>
-              <p className="form__hint">Arrastralos a la cancha, o tocá un jugador y después el puesto.</p>
+              <p className="form__hint">Arrastralos a la cancha o al banco, o tocá un jugador y después el lugar.</p>
               {jugadores.length === 0 && <p className="vacio">Este equipo no tiene jugadores con contrato vigente para la fecha del partido. <Link to="/contratos/nuevo" className="enlace">Cargar un contrato</Link></p>}
               <ul className="suplentes">
-                {suplentes.map(j => {
+                {sinCitar.map(j => {
                   const disponible = j.motivos.length === 0
                   return (
                     <li key={j.id}>
@@ -261,7 +334,7 @@ export default function Plantilla(){
                         className={`suplente ${disponible ? '' : 'suplente--no'} ${arrastre?.jugador === j.id ? 'es-arrastrado' : ''}`}
                         aria-pressed={elegido?.id === j.id} aria-disabled={!disponible}
                         onPointerDown={disponible ? (e => empezarArrastre(e, j.id)) : undefined}
-                        onClick={()=>tocarSuplente(j)}
+                        onClick={()=>tocarJugador(j)}
                       >
                         <Escudo jugador={j} />
                         <span className="suplente__datos">
@@ -294,13 +367,16 @@ function Escudo({ jugador }: { jugador: Jugador }){
   )
 }
 
+// lo que se lee en la cancha cuando un citado dejó de estar disponible
+const MOTIVO_CORTO: Record<string, string> = { lesion: 'Lesionado', suspension: 'Suspendido', contrato: 'Sin contrato', rechazo: 'No va' }
+
 function Ficha({ jugador }: { jugador: Jugador }){
-  const lesionado = jugador.motivos.some(m => m.tipo === 'lesion')
   return (
     <span className={`ficha-campo ${jugador.motivos.length ? 'ficha-campo--no' : ''}`} title={jugador.motivos.map(m => m.texto).join('. ') || undefined}>
       <Escudo jugador={jugador} />
       <span className="ficha-campo__nombre">{jugador.foto ? jugador.numero : null} {jugador.apellido}</span>
-      {jugador.motivos.length > 0 && <span className="ficha-campo__motivo">{lesionado ? 'Lesionado' : jugador.motivos[0].tipo === 'contrato' ? 'Sin contrato' : 'Suspendido'}</span>}
+      {jugador.motivos.length > 0 && <span className="ficha-campo__motivo">{MOTIVO_CORTO[jugador.motivos[0].tipo]}</span>}
+      {jugador.motivos.length === 0 && jugador.respuesta === 'confirmado' && <span className="ficha-campo__va">Va</span>}
     </span>
   )
 }

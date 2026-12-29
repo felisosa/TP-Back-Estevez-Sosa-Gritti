@@ -1,8 +1,11 @@
 import { Request, Response, NextFunction } from "express"
+import { wrap } from "@mikro-orm/core"
 import {Partido} from './partido.entity.js'
 import {Contrato} from '../contrato/contrato.entity.js'
 import {orm} from '../shared/db/orm.js'
 import { Tarjeta } from '../tarjeta/tarjeta.entity.js'
+import { Citacion, Respuesta } from '../plantilla/citacion.entity.js'
+import { Plantilla } from '../plantilla/plantilla.entity.js'
 import { describirAsociados } from '../shared/asociados.js'
 
 const em = orm.em
@@ -41,6 +44,16 @@ async function findAll(req:Request, res:Response) {
             where.equipo = { $in: equipoIds }
         }
         const partidos = await em.find(Partido, where, {populate: ['equipo']})  // en el popultate se pone las entidades relacionadas q se quieren traer
+        if (req.user?.rol === 'jugador') {
+            // cada partido va con la citación del jugador, o null si no está citado
+            const citaciones = await em.find(Citacion, { jugador: req.user.jugadorId ?? 0 })
+            const data = partidos.map(p => {
+                const c = citaciones.find(c => c.partido.id === p.id)
+                return { ...wrap(p).toObject(), miCitacion: c ? { rol: c.rol, respuesta: c.respuesta } : null }
+            })
+            res.status(200).json({message: "found all teams", data})
+            return
+        }
         res.status(200).json({message: "found all teams", data:partidos})
     } catch (error:any){
         res.status(500).json({message: error.message})
@@ -80,7 +93,7 @@ async function update (req:Request, res:Response) {
         const id = Number.parseInt(req.params.id)
         const partidoToUpdate = await em.findOneOrFail(Partido, {id})
         // el resultado ya se sumó a la temporada de esa fecha y a los jugadores de ese equipo
-        const { fecha, equipo } = req.body.sanitizedInput
+        const { fecha, equipo, horario } = req.body.sanitizedInput
         const tieneResultado = partidoToUpdate.golesFavor !== null && partidoToUpdate.golesFavor !== undefined
         const cambiaFecha = fecha !== undefined && fecha !== partidoToUpdate.fecha
         const cambiaEquipo = equipo !== undefined && Number(equipo?.id ?? equipo) !== partidoToUpdate.equipo.id
@@ -88,8 +101,15 @@ async function update (req:Request, res:Response) {
             res.status(409).json({message: 'Este partido ya tiene un resultado: para cambiar la fecha o el equipo, primero borrá el resultado'})
             return
         }
-        em.assign(partidoToUpdate, req.body.sanitizedInput)
-        await em.flush() 
+        const cambiaHorario = horario !== undefined && horario !== partidoToUpdate.horario
+        await em.transactional(async (tx) => {
+            tx.assign(partidoToUpdate, req.body.sanitizedInput)
+            // con otro equipo la plantilla y las citaciones no sirven; con otro día u horario, los citados tienen que volver a responder
+            if (cambiaEquipo) {
+                await tx.nativeDelete(Citacion, { partido: id })
+                await tx.nativeDelete(Plantilla, { partido: id })
+            } else if (cambiaFecha || cambiaHorario) await tx.nativeUpdate(Citacion, { partido: id }, { respuesta: Respuesta.PENDIENTE })
+        })
         res.status(200).json({message: 'Partido updated', data: partidoToUpdate})
     } catch (error:any) {
         res.status(500).json({message: error.message})

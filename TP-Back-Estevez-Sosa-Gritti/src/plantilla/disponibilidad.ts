@@ -1,5 +1,6 @@
 import { orm } from '../shared/db/orm.js'
 import { esFecha } from '../shared/fechas.js'
+import { Citacion, Respuesta } from './citacion.entity.js'
 import { Lesion } from '../lesion/lesion.entity.js'
 import { Partido } from '../partido/partido.entity.js'
 import { Tarjeta, TipoTarjeta } from '../tarjeta/tarjeta.entity.js'
@@ -7,7 +8,7 @@ import { Tarjeta, TipoTarjeta } from '../tarjeta/tarjeta.entity.js'
 // Cada cuántas amarillas en el año corresponde una fecha de suspensión
 export const AMARILLAS_PARA_SUSPENSION = 5
 
-export type Motivo = { tipo: 'lesion' | 'suspension' | 'contrato'; texto: string }
+export type Motivo = { tipo: 'lesion' | 'suspension' | 'contrato' | 'rechazo'; texto: string }
 
 type TarjetaEnFecha = { tipo: TipoTarjeta; fechas: number; indice: number; anio: string }
 
@@ -46,6 +47,10 @@ export async function motivosPorJugador(partido: Partido, jugadorIds: number[]):
     $or: [{ fechaFin: null }, { fechaFin: '' }, { fechaFin: { $gt: partido.fecha } }],
   })
   lesiones.forEach((l) => agregar(l.jugador.id!, { tipo: 'lesion', texto: `Lesionado: ${l.descLesion}` }))
+
+  // los citados que respondieron que no van
+  const rechazos = await em.find(Citacion, { partido: partido.id, jugador: { $in: jugadorIds }, respuesta: Respuesta.RECHAZADO })
+  rechazos.forEach((c) => agregar(c.jugador.id!, { tipo: 'rechazo', texto: 'Avisó que no va' }))
 
   const partidos = (await em.find(Partido, { equipo: partido.equipo.id }))
     .filter((p) => esFecha(p.fecha))

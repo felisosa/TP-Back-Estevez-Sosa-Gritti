@@ -1,0 +1,40 @@
+@use './_variables.scss' as *;
+
+/* citación del jugador, con los botones para responder */
+.mi-citacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  .form__error { flex-basis: 100%; margin: 0; }
+}
+.mi-citacion--compacta {
+  justify-content: flex-start;
+  gap: 0.5rem;
+  .opciones { flex: 0 0 auto; }
+}
+.opciones {
+  display: flex;
+  flex: 0 1 240px;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: $pastilla;
+  background: #eef3ea;
+}
+.opcion {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.3rem 0.9rem;
+  border: 0;
+  border-radius: $pastilla;
+  background: none;
+  color: $tinta;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  &:hover:not([aria-pressed='true']) { background: $celeste; }
+  &[aria-pressed='true'] { background: $ok; color: #fff; }
+}
+.opcion--no[aria-pressed='true'] { background: $peligro; }

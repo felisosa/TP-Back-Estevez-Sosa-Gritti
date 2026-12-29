@@ -11,6 +11,7 @@ import { Citacion, Respuesta, RolCitacion } from './citacion.entity.js'
 import { Plantilla } from './plantilla.entity.js'
 import { PlantillaPuesto } from './plantillaPuesto.entity.js'
 import { FORMACIONES, PUESTOS } from './formaciones.js'
+import { asistenciaPorJugador } from '../entrenamiento/resumen.js'
 import { motivosPorJugador, type Motivo } from './disponibilidad.js'
 
 const em = orm.em
@@ -80,7 +81,7 @@ async function findOne(req: Request, res: Response): Promise<void> {
     const banco = citaciones.filter((c) => c.rol === RolCitacion.SUPLENTE).map((c) => c.jugador)
     const elegidos = [...ocupados.map((o) => o.jugador), ...banco]
 
-    // El jugador ve solo a los citados, sin saber quién está lesionado o suspendido ni qué respondió cada uno
+    // El jugador ve solo a los citados, sin saber quién está lesionado, suspendido o viene faltando a entrenar ni qué respondió cada uno
     let jugadores
     if (esJugador) {
       jugadores = elegidos.map((j) => resumir(j))
@@ -90,6 +91,7 @@ async function findOne(req: Request, res: Response): Promise<void> {
       const todos = [...plantel, ...sinContrato]
       const ids = todos.map((j) => j.id!)
       const motivos = await motivosPorJugador(partido, ids)
+      const asistencias = await asistenciaPorJugador(partido.equipo.id!, partido.fecha, ids)
       const respuestas = new Map(citaciones.map((c) => [c.jugador.id, c.respuesta]))
       const conCuenta = new Set((await em.find(Usuario, { jugador: { $in: ids } })).map((u) => u.jugador?.id))
       jugadores = todos.map((j) => ({
@@ -99,6 +101,8 @@ async function findOne(req: Request, res: Response): Promise<void> {
         ]),
         respuesta: respuestas.get(j.id) ?? null,
         tieneCuenta: conCuenta.has(j.id),
+        // es un aviso para el DT: no impide citarlo
+        asistencia: asistencias.get(j.id!) ?? null,
       }))
     }
 

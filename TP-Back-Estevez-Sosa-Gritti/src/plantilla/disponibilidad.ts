@@ -34,18 +34,22 @@ export function calcularSuspension(tarjetas: TarjetaEnFecha[], indice: number): 
   return null
 }
 
+// Lesiones que en esa fecha ya habían empezado y no habían terminado
+export function lesionesEn(fecha: string, jugadorIds: number[]): Promise<Lesion[]> {
+  return orm.em.find(Lesion, {
+    jugador: { $in: jugadorIds },
+    fechaInicio: { $lte: fecha },
+    $or: [{ fechaFin: null }, { fechaFin: '' }, { fechaFin: { $gt: fecha } }],
+  })
+}
+
 // Motivos por los que cada jugador no puede jugar el partido. Si no está en el resultado, está disponible.
 export async function motivosPorJugador(partido: Partido, jugadorIds: number[]): Promise<Map<number, Motivo[]>> {
   const em = orm.em
   const motivos = new Map<number, Motivo[]>()
   const agregar = (id: number, motivo: Motivo) => motivos.set(id, [...(motivos.get(id) ?? []), motivo])
 
-  // lesiones que empezaron antes del partido y no terminaron
-  const lesiones = await em.find(Lesion, {
-    jugador: { $in: jugadorIds },
-    fechaInicio: { $lte: partido.fecha },
-    $or: [{ fechaFin: null }, { fechaFin: '' }, { fechaFin: { $gt: partido.fecha } }],
-  })
+  const lesiones = await lesionesEn(partido.fecha, jugadorIds)
   lesiones.forEach((l) => agregar(l.jugador.id!, { tipo: 'lesion', texto: `Lesionado: ${l.descLesion}` }))
 
   // los citados que respondieron que no van

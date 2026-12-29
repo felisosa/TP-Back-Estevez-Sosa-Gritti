@@ -1,0 +1,24 @@
+@use './_variables.scss' as *;
+
+.asistencia__resumen { margin-top: 1rem; font-weight: 600; }
+.asistencia {
+  margin: 0.5rem 0 1rem;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 0;
+    border-top: 1px solid $linea;
+  }
+  .opciones { flex: 0 1 310px; }
+}
+.asistencia__jugador {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  > * { display: block; }
+  span { color: $tinta-suave; font-size: 0.85rem; }
+}
+.opcion--justificado[aria-pressed='true'] { background: $tinta; }

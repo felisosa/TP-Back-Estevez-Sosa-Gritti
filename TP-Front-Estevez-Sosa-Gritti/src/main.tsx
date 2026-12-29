@@ -18,6 +18,9 @@ import EstadisticaJugadorForm from './pages/EstadisticaJugadorForm'
 import EstadisticaJugadorList from './pages/EstadisticaJugadorList'
 import PartidoForm from './pages/PartidoForm'
 import PartidoList from './pages/PartidoList'
+import EntrenamientoForm from './pages/EntrenamientoForm'
+import EntrenamientoList from './pages/EntrenamientoList'
+import AsistenciaForm from './pages/AsistenciaForm'
 import Plantilla from './pages/Plantilla'
 import ResultadoForm from './pages/ResultadoForm'
 import DtForm from './pages/DtForm'
@@ -120,6 +123,11 @@ const router = createBrowserRouter([
   { path: '/partidos/editar/:id', element: <ProtectedShell roles={EDITORES}><PartidoForm/></ProtectedShell> },
 
   { path: '/partidos/resultado/:id', element: <ProtectedShell roles={EDITORES}><ResultadoForm/></ProtectedShell> },
+
+  { path: '/entrenamientos', element: <ProtectedShell><EntrenamientoList/></ProtectedShell> },
+  { path: '/entrenamientos/nuevo', element: <ProtectedShell roles={EDITORES}><EntrenamientoForm/></ProtectedShell> },
+  { path: '/entrenamientos/editar/:id', element: <ProtectedShell roles={EDITORES}><EntrenamientoForm/></ProtectedShell> },
+  { path: '/entrenamientos/asistencia/:id', element: <ProtectedShell roles={EDITORES}><AsistenciaForm/></ProtectedShell> },
 
   { path: '/plantilla/:id?', element: <ProtectedShell><Plantilla/></ProtectedShell> },
 

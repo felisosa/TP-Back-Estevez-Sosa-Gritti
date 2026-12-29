@@ -95,6 +95,15 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   font-weight: 700;
   line-height: 1.5;
 }
+.ficha-campo__faltas {
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  background: $acento-suave;
+  color: #a5300d;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
 .ficha-campo--no .escudo { background: $peligro-suave; img { filter: grayscale(1); opacity: 0.6; } }
 
 .es-elegido .escudo { background: $acento; color: #fff; }
@@ -185,13 +194,14 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   .escudo { background: #d9b8b4; color: $tinta; img { filter: grayscale(1); opacity: 0.6; } }
   &:hover { background: $peligro-suave; }
 }
+.suplente__faltas { color: #a5300d; font-weight: 600; }
 .suplente__motivo { color: $peligro; font-weight: 600; }
 
 @media (min-width: $tablet) {
   .campo { aspect-ratio: 1 / 0.8; }
   .escudo { width: 54px; height: 62px; font-size: 1.4rem; }
   .ficha-campo { width: 96px; }
-  .ficha-campo__nombre, .ficha-campo__motivo, .ficha-campo__va { font-size: 0.8rem; }
+  .ficha-campo__nombre, .ficha-campo__motivo, .ficha-campo__va, .ficha-campo__faltas { font-size: 0.8rem; }
   .suplente .escudo { width: 42px; height: 48px; font-size: 1.15rem; }
 }
 

@@ -9,6 +9,7 @@ const SECCIONES: { to: string; texto: string; icono?: NombreIcono }[] = [
   { to: '/jugadores', texto: 'Jugadores', icono: 'jugadores' },
   { to: '/partidos', texto: 'Partidos', icono: 'partidos' },
   { to: '/plantilla', texto: 'Plantilla', icono: 'equipos' },
+  { to: '/entrenamientos', texto: 'Entrenamientos' },
   { to: '/equipos', texto: 'Equipos' },
   { to: '/contratos', texto: 'Contratos' },
   { to: '/estadisticas-jugador', texto: 'Estadísticas' },

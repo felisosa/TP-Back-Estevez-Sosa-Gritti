@@ -21,6 +21,8 @@ type Jugador = {
   // solo los reciben el DT y el admin; null si todavía no está citado
   respuesta?: Citacion['respuesta'] | null
   tieneCuenta?: boolean
+  // cómo viene en los últimos entrenamientos; null si no se le tomó asistencia
+  asistencia?: { total: number; presentes: number; faltas: number; justificadas: number; aviso: boolean } | null
 }
 // un puesto de la cancha, el banco, o null si no está citado
 type Destino = number | 'banco' | null
@@ -277,7 +279,7 @@ export default function Plantilla(){
                   <button
                     key={i} type="button" className={clase} style={estilo} data-destino={i}
                     aria-pressed={marcado}
-                    aria-label={jugador ? `${lugar.nombre}: ${jugador.nombre} ${jugador.apellido}${jugador.motivos.length ? '. No disponible. ' + jugador.motivos.map(m => m.texto).join('. ') : ''}` : `${lugar.nombre}: vacío`}
+                    aria-label={jugador ? `${lugar.nombre}: ${jugador.nombre} ${jugador.apellido}${describirEstado(jugador)}` : `${lugar.nombre}: vacío`}
                     onPointerDown={jugador && (e => empezarArrastre(e, jugador.id))}
                     onClick={()=>tocarPuesto(i)}
                   >
@@ -297,7 +299,7 @@ export default function Plantilla(){
                         <button
                           type="button" className={`campo__puesto ${elegido?.id === j.id ? 'es-elegido' : ''} ${arrastre?.jugador === j.id ? 'es-arrastrado' : ''}`}
                           aria-pressed={elegido?.id === j.id}
-                          aria-label={`Suplente: ${j.nombre} ${j.apellido}${j.motivos.length ? '. No disponible. ' + j.motivos.map(m => m.texto).join('. ') : ''}`}
+                          aria-label={`Suplente: ${j.nombre} ${j.apellido}${describirEstado(j)}`}
                           onPointerDown={e => empezarArrastre(e, j.id)}
                           onClick={()=>tocarJugador(j)}
                         >
@@ -340,6 +342,7 @@ export default function Plantilla(){
                         <span className="suplente__datos">
                           <strong>{j.nombre} {j.apellido}</strong>
                           <span>{j.posicion}</span>
+                          {j.asistencia && <span className={j.asistencia.aviso ? 'suplente__faltas' : undefined}>{describirAsistencia(j.asistencia)}</span>}
                           {j.motivos.map(m => <span key={m.texto} className="suplente__motivo">{m.texto}</span>)}
                         </span>
                       </button>
@@ -359,6 +362,21 @@ export default function Plantilla(){
   )
 }
 
+type Asistencia = NonNullable<Jugador['asistencia']>
+
+function describirAsistencia({ total, presentes, faltas, justificadas, aviso }: Asistencia){
+  const conJustificadas = justificadas > 0 ? ` (${justificadas} ${justificadas === 1 ? 'justificada' : 'justificadas'})` : ''
+  const ultimos = total === 1 ? 'el último entrenamiento' : `los últimos ${total} entrenamientos`
+  if(aviso) return faltas === total ? `Faltó a ${ultimos}` : `Faltó a ${faltas} de ${ultimos}${conJustificadas}`
+  return `Entrenó ${presentes} de ${total}${conJustificadas}`
+}
+
+// para los lectores de pantalla: lo que en la cancha se ve como etiquetas
+function describirEstado(j: Jugador){
+  const motivos = j.motivos.length ? '. No disponible. ' + j.motivos.map(m => m.texto).join('. ') : ''
+  return motivos + (j.asistencia?.aviso ? `. ${describirAsistencia(j.asistencia)}` : '')
+}
+
 function Escudo({ jugador }: { jugador: Jugador }){
   return (
     <span className="escudo">
@@ -372,11 +390,12 @@ const MOTIVO_CORTO: Record<string, string> = { lesion: 'Lesionado', suspension: 
 
 function Ficha({ jugador }: { jugador: Jugador }){
   return (
-    <span className={`ficha-campo ${jugador.motivos.length ? 'ficha-campo--no' : ''}`} title={jugador.motivos.map(m => m.texto).join('. ') || undefined}>
+    <span className={`ficha-campo ${jugador.motivos.length ? 'ficha-campo--no' : ''}`} title={[...jugador.motivos.map(m => m.texto), ...(jugador.asistencia?.aviso ? [describirAsistencia(jugador.asistencia)] : [])].join('. ') || undefined}>
       <Escudo jugador={jugador} />
       <span className="ficha-campo__nombre">{jugador.foto ? jugador.numero : null} {jugador.apellido}</span>
       {jugador.motivos.length > 0 && <span className="ficha-campo__motivo">{MOTIVO_CORTO[jugador.motivos[0].tipo]}</span>}
       {jugador.motivos.length === 0 && jugador.respuesta === 'confirmado' && <span className="ficha-campo__va">Va</span>}
+      {jugador.asistencia?.aviso && <span className="ficha-campo__faltas">{jugador.asistencia.faltas} faltas</span>}
     </span>
   )
 }

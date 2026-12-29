@@ -3,6 +3,7 @@ import { orm } from "../shared/db/orm.js";
 import { Equipo } from "./equipo.entity.js"
 import { Partido } from "../partido/partido.entity.js"
 import { Contrato } from "../contrato/contrato.entity.js"
+import { Entrenamiento } from "../entrenamiento/entrenamiento.entity.js"
 import { describirAsociados } from "../shared/asociados.js"
 const em= orm.em
 
@@ -90,6 +91,7 @@ async function remove(req:Request, res:Response): Promise<void> {
             const asociados = describirAsociados([
                 { cantidad: await em.count(Partido, { equipo: id }), singular: 'partido', plural: 'partidos' },
                 { cantidad: await em.count(Contrato, { equipo: id }), singular: 'contrato', plural: 'contratos' },
+                { cantidad: await em.count(Entrenamiento, { equipo: id }), singular: 'entrenamiento', plural: 'entrenamientos' },
             ])
             if (asociados) {
                 res.status(409).json({ message: `No se puede eliminar este equipo porque tiene ${asociados}` })

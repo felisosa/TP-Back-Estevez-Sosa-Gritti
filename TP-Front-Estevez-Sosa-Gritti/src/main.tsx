@@ -21,6 +21,7 @@ import PartidoList from './pages/PartidoList'
 import EntrenamientoForm from './pages/EntrenamientoForm'
 import EntrenamientoList from './pages/EntrenamientoList'
 import AsistenciaForm from './pages/AsistenciaForm'
+import Panel from './pages/Panel'
 import Plantilla from './pages/Plantilla'
 import ResultadoForm from './pages/ResultadoForm'
 import DtForm from './pages/DtForm'
@@ -131,6 +132,8 @@ const router = createBrowserRouter([
   { path: '/entrenamientos/asistencia/:id', element: <ProtectedShell roles={EDITORES}><AsistenciaForm/></ProtectedShell> },
 
   { path: '/plantilla/:id?', element: <ProtectedShell><Plantilla/></ProtectedShell> },
+
+  { path: '/panel/:id?', element: <ProtectedShell><Panel/></ProtectedShell> },
 
   { path: '/dts', element: <ProtectedShell><DtList/></ProtectedShell> },
   { path: '/dts/nuevo', element: <ProtectedShell roles={SOLO_ADMIN}><DtForm/></ProtectedShell> },

@@ -20,6 +20,7 @@ export default function EquipoList(){
       puedeEditar={puedeEditar}
       nuevo={{ to: '/equipos/nuevo', texto: 'Nuevo equipo' }}
       editar={it => `/equipos/editar/${it.id}`}
+      accion={it => ({ to: `/panel/${it.id}`, texto: 'Panel' })}
       filtro={{ parametro: 'categoria', placeholder: 'Filtrar por categoría (ej: Primera)' }}
     />
   )

@@ -8,6 +8,9 @@ import { Tarjeta, TipoTarjeta } from '../tarjeta/tarjeta.entity.js'
 // Cada cuántas amarillas en el año corresponde una fecha de suspensión
 export const AMARILLAS_PARA_SUSPENSION = 5
 
+// Con una amarilla más, se pierde el partido siguiente
+export const estaAUnaAmarilla = (amarillas: number) => (amarillas + 1) % AMARILLAS_PARA_SUSPENSION === 0
+
 export type Motivo = { tipo: 'lesion' | 'suspension' | 'contrato' | 'rechazo'; texto: string }
 
 type TarjetaEnFecha = { tipo: TipoTarjeta; fechas: number; indice: number; anio: string }
@@ -43,6 +46,13 @@ export function lesionesEn(fecha: string, jugadorIds: number[]): Promise<Lesion[
   })
 }
 
+// Partidos de un equipo del más viejo al más nuevo, sin los que tienen mal cargada la fecha
+export async function partidosEnOrden(equipoId: number): Promise<Partido[]> {
+  return (await orm.em.find(Partido, { equipo: equipoId }))
+    .filter((p) => esFecha(p.fecha))
+    .sort((a, b) => (a.fecha + a.horario).localeCompare(b.fecha + b.horario) || a.id! - b.id!)
+}
+
 // Motivos por los que cada jugador no puede jugar el partido. Si no está en el resultado, está disponible.
 export async function motivosPorJugador(partido: Partido, jugadorIds: number[]): Promise<Map<number, Motivo[]>> {
   const em = orm.em
@@ -56,9 +66,7 @@ export async function motivosPorJugador(partido: Partido, jugadorIds: number[]):
   const rechazos = await em.find(Citacion, { partido: partido.id, jugador: { $in: jugadorIds }, respuesta: Respuesta.RECHAZADO })
   rechazos.forEach((c) => agregar(c.jugador.id!, { tipo: 'rechazo', texto: 'Avisó que no va' }))
 
-  const partidos = (await em.find(Partido, { equipo: partido.equipo.id }))
-    .filter((p) => esFecha(p.fecha))
-    .sort((a, b) => (a.fecha + a.horario).localeCompare(b.fecha + b.horario) || a.id! - b.id!)
+  const partidos = await partidosEnOrden(partido.equipo.id!)
   const indicePorPartido = new Map(partidos.map((p, i) => [p.id!, i]))
   const indice = indicePorPartido.get(partido.id!)
   if (indice === undefined) return motivos

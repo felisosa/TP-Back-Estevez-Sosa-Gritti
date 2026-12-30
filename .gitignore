@@ -31,3 +31,6 @@ TP-Back-Estevez-Sosa-Gritti/public/uploads/
 
 ## built vscode extensions
 *.vsix
+
+# caché de compilación de TypeScript
+*.tsbuildinfo

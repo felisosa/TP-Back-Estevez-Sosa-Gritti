@@ -5,8 +5,10 @@ export const DURACIONES = [90, 120]
 const TITULARES = 11
 const GOLES_MAX = 99
 const FECHAS_MAX = 50
+const NOTA_MIN = 1
+const NOTA_MAX = 10
 
-export type DatosParticipacion = { titular: boolean; puesto: string; entra: number; sale: number | null; goles: number; asistencias: number }
+export type DatosParticipacion = { titular: boolean; puesto: string; entra: number; sale: number | null; goles: number; asistencias: number; nota: number | null }
 export type DatosTarjeta = { tipo: TipoTarjeta; fechas: number }
 export type DatosJugador = { jugador: number; participacion: DatosParticipacion | null; tarjeta: DatosTarjeta | null }
 export type DatosResultado = { golesFavor: number; golesContra: number; duracion: number; jugadores: DatosJugador[] }
@@ -72,7 +74,17 @@ function validarParticipacion(p: any, nombre: string, duracion: number): DatosPa
     sale,
     goles: entero(p.goles, `${nombre}, goles`, 0, GOLES_MAX),
     asistencias: entero(p.asistencias, `${nombre}, asistencias`, 0, GOLES_MAX),
+    nota: validarNota(p.nota, nombre),
   }
+}
+
+// La nota es opcional: el DT puede cargar el resultado y puntuar después
+function validarNota(nota: unknown, nombre: string): number | null {
+  if (nota === null || nota === undefined) return null
+  if (typeof nota !== 'number' || !Number.isInteger(nota * 2) || nota < NOTA_MIN || nota > NOTA_MAX) {
+    throw new DatoInvalido(`${nombre}: la nota va de ${NOTA_MIN} a ${NOTA_MAX}, con medios puntos`)
+  }
+  return nota
 }
 
 function validarTarjeta(t: any, nombre: string): DatosTarjeta {

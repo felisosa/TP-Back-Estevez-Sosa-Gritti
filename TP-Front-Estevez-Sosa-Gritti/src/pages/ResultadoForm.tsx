@@ -10,19 +10,22 @@ type Jugador = { id: number; nombre: string; apellido: string; numero: string; p
 type Partido = { rival: string; fecha: string; golesFavor: number | null; golesContra: number | null; duracion: number | null; equipo: { nombre: string } }
 type Cargado = {
   jugador: number
-  participacion: { titular: boolean; puesto: string; entra: number; sale: number | null; goles: number; asistencias: number } | null
+  participacion: { titular: boolean; puesto: string; entra: number; sale: number | null; goles: number; asistencias: number; nota: number | null } | null
   tarjeta: { tipo: 'amarilla' | 'roja'; fechas: number } | null
 }
 // lo que hay escrito en la fila de un jugador
 type Fila = {
   jugo: '' | 'titular' | 'suplente'
-  puesto: string; entra: string; sale: string; goles: string; asistencias: string
+  puesto: string; entra: string; sale: string; goles: string; asistencias: string; nota: string
   tarjeta: '' | 'amarilla' | 'roja'; fechas: string
 }
 
+// de 10 a 1, de a medio punto
+const NOTAS = Array.from({ length: 19 }, (_, i) => 10 - i / 2)
+
 const filaVacia = (j: Jugador): Fila => ({
   jugo: '', puesto: POSICIONES.includes(j.posicion) ? j.posicion : '',
-  entra: '', sale: '', goles: '0', asistencias: '0', tarjeta: '', fechas: '1',
+  entra: '', sale: '', goles: '0', asistencias: '0', nota: '', tarjeta: '', fechas: '1',
 })
 
 function filaCargada(base: Fila, { participacion: p, tarjeta: t }: Cargado): Fila {
@@ -30,7 +33,7 @@ function filaCargada(base: Fila, { participacion: p, tarjeta: t }: Cargado): Fil
     ...base,
     ...(p && {
       jugo: p.titular ? 'titular' as const : 'suplente' as const, puesto: p.puesto,
-      entra: p.titular ? '' : String(p.entra), sale: String(p.sale ?? ''), goles: String(p.goles), asistencias: String(p.asistencias),
+      entra: p.titular ? '' : String(p.entra), sale: String(p.sale ?? ''), goles: String(p.goles), asistencias: String(p.asistencias), nota: String(p.nota ?? ''),
     }),
     ...(t && { tarjeta: t.tipo, fechas: String(t.fechas || 1) }),
   }
@@ -95,7 +98,7 @@ export default function ResultadoForm(){
         participacion: f.jugo === '' ? null : {
           titular: f.jugo === 'titular', puesto: f.puesto,
           entra: f.jugo === 'titular' ? 0 : Number(f.entra), sale: f.sale === '' ? null : Number(f.sale),
-          goles: Number(f.goles), asistencias: Number(f.asistencias),
+          goles: Number(f.goles), asistencias: Number(f.asistencias), nota: f.nota === '' ? null : Number(f.nota),
         },
         tarjeta: f.tarjeta === '' ? null : { tipo: f.tarjeta, ...(f.tarjeta === 'roja' ? { fechas: Number(f.fechas) } : {}) },
       }
@@ -121,6 +124,8 @@ export default function ResultadoForm(){
   }
 
   const titulares = Object.values(filas).filter(f => f.jugo === 'titular').length
+  const jugaron = Object.values(filas).filter(f => f.jugo !== '')
+  const puntuados = jugaron.filter(f => f.nota !== '').length
   const golesCargados = Object.values(filas).reduce((total, f) => total + (f.jugo ? Number(f.goles) : 0), 0)
 
   return (
@@ -155,7 +160,7 @@ export default function ResultadoForm(){
             <h2>Jugadores</h2>
             <p className="form__hint">
               {desdePlantilla ? 'Los titulares vienen de la plantilla: revisá que hayan jugado ellos. ' : ''}
-              {titulares} {titulares === 1 ? 'titular' : 'titulares'} · {golesCargados} de {golesFavor || 0} goles asignados
+              {titulares} {titulares === 1 ? 'titular' : 'titulares'} · {golesCargados} de {golesFavor || 0} goles asignados · {puntuados} de {jugaron.length} con nota
             </p>
             {jugadores.length === 0 && <p className="vacio">No había jugadores con contrato vigente el día de este partido. Podés guardar solo el resultado.</p>}
             <ul className="actuaciones">
@@ -193,11 +198,18 @@ export default function ResultadoForm(){
                       </label>
                       {f.jugo && (
                         <>
-                          <label className="actuacion__dato actuacion__dato--completo">
+                          <label className="actuacion__dato actuacion__dato--puesto">
                             Puesto
                             <select className="input" required value={f.puesto} onChange={e=>cambiar(j.id, { puesto: e.target.value })}>
                               <option value="">Elegir</option>
                               {POSICIONES.map(p => <option key={p} value={p}>{p}</option>)}
+                            </select>
+                          </label>
+                          <label className="actuacion__dato">
+                            Nota
+                            <select className="input" value={f.nota} onChange={e=>cambiar(j.id, { nota: e.target.value })}>
+                              <option value="">Sin nota</option>
+                              {NOTAS.map(n => <option key={n} value={n}>{n.toLocaleString('es-AR')}</option>)}
                             </select>
                           </label>
                           {f.jugo === 'suplente' && numero('entra', 'Entró (min)', 1, Number(duracion))}
@@ -212,7 +224,7 @@ export default function ResultadoForm(){
                 )
               })}
             </ul>
-            <p className="form__hint">La doble amarilla se carga como roja. Los goles en contra del rival no se asignan a nadie.</p>
+            <p className="form__hint">La doble amarilla se carga como roja. Los goles en contra del rival no se asignan a nadie. La nota es opcional: la podés poner después, y cada jugador ve solo la suya.</p>
           </section>
 
           {msg && <p className="form__error" role="alert">{msg}</p>}

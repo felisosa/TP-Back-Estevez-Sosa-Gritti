@@ -27,6 +27,10 @@ export class Participacion extends BaseEntity {
   @Property({ nullable: false })
   asistencias!: number
 
+  // puntaje que le puso el DT, de 1 a 10 con medios puntos (null si no lo puntuó)
+  @Property({ type: 'float', nullable: true })
+  nota!: number | null
+
   @ManyToOne(() => Partido)
   partido!: Rel<Partido>
 

@@ -46,11 +46,14 @@ export function lesionesEn(fecha: string, jugadorIds: number[]): Promise<Lesion[
   })
 }
 
+// Para ordenar partidos del más viejo al más nuevo
+export const porFecha = (a: Partido, b: Partido) => (a.fecha + a.horario).localeCompare(b.fecha + b.horario) || a.id! - b.id!
+
 // Partidos de un equipo del más viejo al más nuevo, sin los que tienen mal cargada la fecha
 export async function partidosEnOrden(equipoId: number): Promise<Partido[]> {
   return (await orm.em.find(Partido, { equipo: equipoId }))
     .filter((p) => esFecha(p.fecha))
-    .sort((a, b) => (a.fecha + a.horario).localeCompare(b.fecha + b.horario) || a.id! - b.id!)
+    .sort(porFecha)
 }
 
 // Motivos por los que cada jugador no puede jugar el partido. Si no está en el resultado, está disponible.

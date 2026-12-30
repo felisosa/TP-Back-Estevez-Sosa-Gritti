@@ -1,5 +1,5 @@
 import { Router, type RequestHandler } from "express"
-import { sanitizeJugadorInput, findAll, findOne, add, update, remove, fotoUpload, uploadFoto } from "./jugador.controler.js"
+import { sanitizeJugadorInput, findAll, findOne, rendimiento, add, update, remove, fotoUpload, uploadFoto } from "./jugador.controler.js"
 import { soloRol } from "../shared/middleware/auth.middleware.js"
 import { RequestContext } from "@mikro-orm/core"
 import { orm } from "../shared/db/orm.js"
@@ -13,6 +13,8 @@ const asyncHandler = (fn: any): RequestHandler => (req, res, next) => {
 
 jugadorRouter.get('/', asyncHandler(findAll))
 jugadorRouter.get('/:id', asyncHandler(findOne))
+// qué puede ver cada rol lo decide el controlador
+jugadorRouter.get('/:id/rendimiento', asyncHandler(rendimiento))
 jugadorRouter.post('/', soloRol('dt', 'admin'), sanitizeJugadorInput as RequestHandler, asyncHandler(add))
 jugadorRouter.put('/:id', soloRol('dt', 'admin'), sanitizeJugadorInput as RequestHandler, asyncHandler(update))
 jugadorRouter.patch('/:id', soloRol('dt', 'admin'), sanitizeJugadorInput as RequestHandler, asyncHandler(update))

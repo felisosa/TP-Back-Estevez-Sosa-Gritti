@@ -2,9 +2,10 @@
 
 .ficha {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
-.ficha__datos { display: grid; gap: 1rem; align-content: start; }
+.ficha__datos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
 .ficha .perfil { min-height: 380px; }
 
 @media (min-width: $tablet) {
@@ -19,3 +20,48 @@
   li + li { border-top: 1px solid $linea; }
 }
 .lesiones__detalle { flex-basis: 100%; color: $tinta-suave; font-size: 0.9rem; }
+
+/* ---------- rendimiento ---------- */
+.rendimiento__cifras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 2rem;
+  margin-top: 0.5rem;
+  dt { color: $tinta-suave; font-size: 0.85rem; }
+  dd { font-size: 2.6rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+}
+.rendimiento__tendencia { margin-top: 0.35rem; }
+.rendimiento__titulo { margin: 1.25rem 0 0; color: $tinta-suave; font-size: 0.85rem; font-weight: 500; }
+
+/* una columna por partido: la nota arriba, la barra y la fecha abajo */
+.notas {
+  display: flex;
+  margin-top: 0.5rem;
+  li { flex: 1 1 0; min-width: 0; max-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+}
+.notas__columna {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 140px;
+  border-bottom: 1px solid $borde-campo;
+  strong { font-size: 0.9rem; line-height: 1.5; }
+}
+.notas__barra {
+  display: block;
+  width: calc(100% - 4px);
+  max-width: 24px;
+  margin: 0 auto;
+  border-radius: 4px 4px 0 0;
+  background: $barra;
+}
+.notas li:last-child .notas__barra { background: $acento; }
+.notas__fecha { display: block; margin-top: 0.25rem; color: $tinta-suave; font-size: 0.75rem; line-height: 1.25; }
+
+.rendimiento__detalle {
+  margin-top: 0.75rem;
+  summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  td:first-child { overflow-wrap: anywhere; }
+  small { display: block; color: $tinta-suave; font-size: 0.85rem; font-weight: 400; }
+}

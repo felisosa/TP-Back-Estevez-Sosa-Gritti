@@ -29,7 +29,7 @@ async function cargados(tx: EntityManager, partidoId: number): Promise<DatosJuga
     const t = tarjetas.find((x) => x.jugador.id === id)
     return {
       jugador: id,
-      participacion: p ? { titular: p.titular, puesto: p.puesto, entra: p.entra, sale: p.sale, goles: p.goles, asistencias: p.asistencias } : null,
+      participacion: p ? { titular: p.titular, puesto: p.puesto, entra: p.entra, sale: p.sale, goles: p.goles, asistencias: p.asistencias, nota: p.nota } : null,
       tarjeta: t ? { tipo: t.tipo, fechas: t.fechas } : null,
     }
   })

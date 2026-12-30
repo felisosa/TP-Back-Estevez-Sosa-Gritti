@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import '../styles/ficha.scss'
 import Icono from '../components/Icono'
 import Perfil from '../components/Perfil'
+import Rendimiento from '../components/Rendimiento'
 import { fechaCorta } from '../fechas'
 import { useSession } from '../session'
 
@@ -100,6 +101,8 @@ export default function JugadorFicha(){
 
           {verDetalle && (
             <>
+              <Rendimiento jugadorId={id} />
+
               <section className="tarjeta">
                 <h2>Estadísticas</h2>
                 {estadisticas.length === 0 ? <p className="vacio">Sin estadísticas cargadas.</p> : (

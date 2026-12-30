@@ -7,6 +7,8 @@ import { Lesion } from "../lesion/lesion.entity.js";
 import { Rol, Usuario } from "../usuario/usuario.entity.js";
 import { Tarjeta } from "../tarjeta/tarjeta.entity.js";
 import { Participacion } from "../resultado/participacion.entity.js";
+import { resumirRendimiento } from "../resultado/rendimiento.js";
+import { porFecha } from "../plantilla/disponibilidad.js";
 import { Asistencia } from "../entrenamiento/asistencia.entity.js";
 import { describirAsociados } from "../shared/asociados.js";
 import { sinDni } from "../shared/sinDni.js";
@@ -117,6 +119,37 @@ async function findOne(req:Request,res:Response): Promise<void> {
             return;
         }
         res.status(500).json({message: 'Error interno del servidor', error: error.message});
+    }
+}
+
+// Cuántas notas se mandan para el gráfico de la ficha
+const NOTAS_EN_FICHA = 10
+
+// Notas que le puso el DT y cómo viene. Un jugador ve solo las suyas.
+async function rendimiento(req: Request, res: Response): Promise<void> {
+    try {
+        const id = Number(req.params.id) || 0
+        if (req.user?.rol === 'jugador' && req.user.jugadorId !== id) {
+            res.status(403).json({ message: 'Solo podés ver tu propio rendimiento' })
+            return
+        }
+        if (!(await em.findOne(Jugador, { id }))) {
+            res.status(404).json({ message: 'Jugador no encontrado' })
+            return
+        }
+        const puntuadas = await em.find(Participacion, { jugador: id, nota: { $ne: null } }, { populate: ['partido.equipo'] })
+        const partidos = puntuadas
+            .sort((a, b) => porFecha(a.partido, b.partido))
+            .map(({ partido: p, nota, entra, sale }) => ({
+                id: p.id, fecha: p.fecha, rival: p.rival, equipo: p.equipo.nombre, golesFavor: p.golesFavor, golesContra: p.golesContra,
+                minutos: (sale ?? p.duracion ?? 90) - entra, nota: nota!,
+            }))
+        res.status(200).json({
+            message: 'Rendimiento del jugador',
+            data: { resumen: resumirRendimiento(partidos), partidos: partidos.slice(-NOTAS_EN_FICHA) },
+        })
+    } catch (error: any) {
+        res.status(500).json({ message: 'Error interno del servidor', error: error.message })
     }
 }
 
@@ -261,4 +294,4 @@ async function uploadFoto(req:Request, res:Response): Promise<void> {
     }
 }
 
-export { sanitizeJugadorInput, findAll, findOne, add, update, remove, fotoUpload, uploadFoto }
+export { sanitizeJugadorInput, findAll, findOne, rendimiento, add, update, remove, fotoUpload, uploadFoto }

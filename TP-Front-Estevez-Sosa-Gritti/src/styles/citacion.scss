@@ -20,7 +20,7 @@
   gap: 0.2rem;
   padding: 0.2rem;
   border-radius: $pastilla;
-  background: #eef3ea;
+  background: $suave;
 }
 .opcion {
   flex: 1;
@@ -35,6 +35,6 @@
   white-space: nowrap;
   cursor: pointer;
   &:hover:not([aria-pressed='true']) { background: $celeste; }
-  &[aria-pressed='true'] { background: $ok; color: #fff; }
+  &[aria-pressed='true'] { background: $ok-fondo; color: #fff; }
 }
-.opcion--no[aria-pressed='true'] { background: $peligro; }
+.opcion--no[aria-pressed='true'] { background: $peligro-fondo; }

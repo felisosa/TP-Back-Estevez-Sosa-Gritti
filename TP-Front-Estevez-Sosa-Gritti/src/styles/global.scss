@@ -1,8 +1,7 @@
 @use './_variables.scss' as *;
+@use './temas.scss';
 
 * { box-sizing: border-box; }
-
-html { color-scheme: light; }
 
 body {
   margin: 0;
@@ -39,7 +38,7 @@ abbr { text-decoration: none; }
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, $cielo 0, #dcebe4 45%, $claro 100%);
+  background: linear-gradient(180deg, $cielo 0, $horizonte 45%, $claro 100%);
 }
 
 .container {
@@ -56,6 +55,7 @@ abbr { text-decoration: none; }
   height: clamp(110px, 15vw, 220px);
   margin-top: auto;
   flex: none;
+  filter: brightness(var(--brillo-dibujos));
 }
 
 .app-header {
@@ -80,10 +80,15 @@ abbr { text-decoration: none; }
 /* el PNG tiene mucho margen: se recorta para mostrar solo el emblema */
 .brand__logo {
   width: 44px; height: 44px;
-  background: url('/img/teamtrack-logo-sm.png') no-repeat;
+  flex: none;
+  border-radius: 50%;
+  background: var(--logo-fondo) url('/img/teamtrack-logo-sm.png') no-repeat;
   background-size: 106px auto;
   background-position: -32px -24.5px;
 }
+
+/* en pantallas muy angostas queda solo el emblema, para que entren los botones */
+@media (max-width: 359px) { .brand__nombre { display: none; } }
 
 .nav { display: none; }
 
@@ -95,13 +100,14 @@ abbr { text-decoration: none; }
 }
 
 @media (min-width: $menu-arriba) {
+  .app-header { gap: 0.5rem; }
   .nav {
     display: flex;
     margin: 0 auto;
     padding: 0.3rem;
     gap: 0.1rem;
     border-radius: $pastilla;
-    background: rgba($tarjeta, 0.65);
+    background: color-mix(in srgb, $tarjeta 65%, transparent);
   }
   .nav__link {
     padding: 0.5rem 0.55rem;
@@ -111,9 +117,9 @@ abbr { text-decoration: none; }
     text-decoration: none;
     white-space: nowrap;
     &:hover { background: $tarjeta; }
-    &.active { background: $tinta; color: #fff; }
+    &.active { background: $tinta; color: $sobre-tinta; }
   }
-  .cuenta { margin-left: 0; }
+  .nav + .cuenta { margin-left: 0; }
 }
 
 /* ---------- barra inferior (celular y tablet) ---------- */
@@ -129,7 +135,7 @@ abbr { text-decoration: none; }
   grid-template-columns: repeat(5, 1fr);
   border-radius: $radio;
   background: $tarjeta;
-  box-shadow: 0 10px 30px rgba($tinta, 0.2);
+  box-shadow: 0 10px 30px $sombra;
 }
 .barra__link {
   display: flex;
@@ -150,7 +156,7 @@ abbr { text-decoration: none; }
   &.active { background: $celeste; color: $tinta; }
 }
 
-.menu-fondo { position: fixed; inset: 0; z-index: 28; background: rgba($tinta, 0.35); }
+.menu-fondo { position: fixed; inset: 0; z-index: 28; background: rgba($noche, 0.35); }
 .menu-mas {
   position: fixed;
   z-index: 29;
@@ -161,7 +167,7 @@ abbr { text-decoration: none; }
   padding: 0.75rem;
   border-radius: $radio;
   background: $tarjeta;
-  box-shadow: 0 10px 30px rgba($tinta, 0.2);
+  box-shadow: 0 10px 30px $sombra;
 }
 .menu-mas__link {
   display: block;
@@ -229,7 +235,7 @@ abbr { text-decoration: none; }
   &:hover { color: $tinta; }
 }
 
-.enlace { font-weight: 600; text-underline-offset: 3px; text-decoration-color: rgba($tinta, 0.35); &:hover { text-decoration-color: currentColor; } }
+.enlace { font-weight: 600; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, $tinta 35%, transparent); &:hover { text-decoration-color: currentColor; } }
 
 .btn {
   display: inline-flex;
@@ -249,9 +255,9 @@ abbr { text-decoration: none; }
   cursor: pointer;
   transition: background-color 0.15s;
 }
-.btn--primary { background: $tinta; color: #fff; &:hover { background: #343c28; } }
-.btn--suave { background: $celeste; &:hover { background: #bfd9d6; } }
-.btn--danger { background: $peligro-suave; color: $peligro; &:hover { background: #f6d5d1; } }
+.btn--primary { background: $tinta; color: $sobre-tinta; &:hover { background: $tinta-fuerte; } }
+.btn--suave { background: $celeste; &:hover { background: $celeste-fuerte; } }
+.btn--danger { background: $peligro-suave; color: $peligro; &:hover { background: $peligro-medio; } }
 .btn--icono { width: 44px; padding: 0; }
 
 .chip {
@@ -263,7 +269,7 @@ abbr { text-decoration: none; }
   font-weight: 600;
   white-space: nowrap;
 }
-.chip--acento { background: $acento-suave; color: #a5300d; }
+.chip--acento { background: $acento-suave; color: $acento-texto; }
 .chip--blanco { background: $tarjeta; color: $tinta; }
 
 .cifras {
@@ -423,7 +429,7 @@ abbr { text-decoration: none; }
   width: 100%;
   min-height: 48px;
   padding: 0.6rem 0.9rem;
-  border: 1px solid #8b9384;
+  border: 1px solid $borde-campo;
   border-radius: $radio-chico;
   background: $tarjeta;
   color: $tinta;

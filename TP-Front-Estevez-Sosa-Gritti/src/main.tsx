@@ -31,6 +31,7 @@ import UsuarioRegisterForm from './pages/UsuarioRegisterForm'
 import UsuarioLoginForm from './pages/UsuarioLoginForm'
 import { getSession, type Rol, type SessionUser } from './auth'
 import { SessionContext } from './session'
+import { pintarNavegador } from './tema'
 
 /*login y registro */
 function ProtectedShell({ children, roles }: { children: React.ReactNode; roles?: Rol[] }) {
@@ -142,6 +143,8 @@ const router = createBrowserRouter([
   { path: '/auth/register', element: <PublicShell><UsuarioRegisterForm/></PublicShell> },
   { path: '/auth/login', element: <PublicShell><UsuarioLoginForm/></PublicShell> },
 ])
+
+pintarNavegador()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

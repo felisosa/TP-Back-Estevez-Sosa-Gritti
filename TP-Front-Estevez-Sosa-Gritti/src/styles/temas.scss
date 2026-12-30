@@ -1,0 +1,62 @@
+// Los dos temas. El atributo data-tema del <html> decide cuál se usa (ver tema.ts).
+// Para sumar un color: agregarlo en los dos bloques y darle nombre en _variables.scss.
+
+// Claro: cielo, césped y tarjetas blancas. El naranja se usa solo para destacar.
+:root {
+  color-scheme: light;
+  --tinta: #171c10;
+  --tinta-fuerte: #343c28;
+  --sobre-tinta: #ffffff;
+  --tinta-suave: #596052;
+  --linea: #e4e8de;
+  --borde-campo: #8b9384;
+  --tarjeta: #ffffff;
+  --suave: #eef3ea;
+  --cielo: #c9eff1;
+  --horizonte: #dcebe4;
+  --claro: #e6efdc;
+  --celeste: #d3e6e4;
+  --celeste-fuerte: #bfd9d6;
+  --barra: #7fb5b0;
+  --acento-suave: #fde6dd;
+  --acento-texto: #a5300d;
+  --peligro: #b3261e;
+  --peligro-suave: #fbe9e7;
+  --peligro-medio: #f6d5d1;
+  --peligro-gris: #d9b8b4;
+  --ok: #2f6b2f;
+  --ok-suave: #e5f2df;
+  --sombra: rgba(23, 28, 16, 0.2);
+  --logo-fondo: transparent;
+  --brillo-dibujos: 1;
+}
+
+// Oscuro: el mismo estadio, de noche
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --tinta: #eef2e6;
+  --tinta-fuerte: #cfd6c4;
+  --sobre-tinta: #171c10;
+  --tinta-suave: #a9b3a0;
+  --linea: #363f31;
+  --borde-campo: #788372;
+  --tarjeta: #1f261d;
+  --suave: #2b3429;
+  --cielo: #0c181f;
+  --horizonte: #101b1a;
+  --claro: #141d13;
+  --celeste: #2b4442;
+  --celeste-fuerte: #385754;
+  --barra: #4f8a84;
+  --acento-suave: #47220f;
+  --acento-texto: #ffb394;
+  --peligro: #ff9d92;
+  --peligro-suave: #45201c;
+  --peligro-medio: #5c2b26;
+  --peligro-gris: #6b3a35;
+  --ok: #9bd48f;
+  --ok-suave: #20371d;
+  --sombra: rgba(0, 0, 0, 0.55);
+  --logo-fondo: #e6efdc;
+  --brillo-dibujos: 0.7;
+}

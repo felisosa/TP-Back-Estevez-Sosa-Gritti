@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { clearAuthToken } from '../auth'
 import { useSession } from '../session'
+import BotonTema from './BotonTema'
 import Icono, { type NombreIcono } from './Icono'
 import { Paisaje } from './Paisaje'
 
@@ -48,21 +49,24 @@ export default function Layout({ children }: { children: React.ReactNode }){
   return (
     <div className={`app ${user ? 'app--con-barra' : ''}`}>
       <header className="app-header">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" aria-label="TeamTrack">
           <span className="brand__logo" aria-hidden="true" />
-          TeamTrack
+          <span className="brand__nombre">TeamTrack</span>
         </Link>
         {user && (
-          <>
-            <nav className="nav" aria-label="Secciones">
-              {SECCIONES.map(s => <NavLink key={s.to} to={s.to} className="nav__link">{s.texto}</NavLink>)}
-            </nav>
-            <div className="cuenta">
+          <nav className="nav" aria-label="Secciones">
+            {SECCIONES.map(s => <NavLink key={s.to} to={s.to} className="nav__link">{s.texto}</NavLink>)}
+          </nav>
+        )}
+        <div className="cuenta">
+          <BotonTema />
+          {user && (
+            <>
               <span className="chip" title={user.email}>{ROLES[user.rol]}</span>
               <button className="btn btn--icono btn--suave" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión"><Icono nombre="salir" /></button>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </header>
 
       {children}

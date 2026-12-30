@@ -68,7 +68,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   padding: 0 0.35rem;
   overflow: hidden;
   border-radius: 6px;
-  background: rgba($tinta, 0.8);
+  background: rgba($noche, 0.8);
   color: #fff;
   font-size: 0.7rem;
   font-weight: 600;
@@ -76,11 +76,11 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ficha-campo--vacia .escudo { background: rgba($tinta, 0.35); color: #fff; }
+.ficha-campo--vacia .escudo { background: rgba($noche, 0.35); color: #fff; }
 .ficha-campo__motivo {
   padding: 0 0.35rem;
   border-radius: 6px;
-  background: $peligro;
+  background: $peligro-fondo;
   color: #fff;
   font-size: 0.68rem;
   font-weight: 700;
@@ -89,7 +89,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
 .ficha-campo__va {
   padding: 0 0.35rem;
   border-radius: 6px;
-  background: $ok;
+  background: $ok-fondo;
   color: #fff;
   font-size: 0.68rem;
   font-weight: 700;
@@ -99,7 +99,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   padding: 0 0.35rem;
   border-radius: 6px;
   background: $acento-suave;
-  color: #a5300d;
+  color: $acento-texto;
   font-size: 0.68rem;
   font-weight: 700;
   line-height: 1.5;
@@ -125,8 +125,8 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   small { color: $tinta-suave; font-weight: 500; }
   ul { display: flex; flex-wrap: wrap; gap: 0.75rem 0.25rem; margin-top: 0.75rem; }
   .campo__puesto { position: static; transform: none; }
-  .escudo { background: $tinta; color: #fff; }
-  .ficha-campo--vacia .escudo { background: rgba($tinta, 0.35); }
+  .escudo { background: $tinta; color: $sobre-tinta; }
+  .ficha-campo--vacia .escudo { background: color-mix(in srgb, $tinta 35%, transparent); color: #fff; }
   .ficha-campo--no .escudo { background: $peligro-suave; color: $tinta; }
   .es-elegido .escudo { background: $acento; color: #fff; }
 }
@@ -150,7 +150,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: $radio-chico;
-  background: #eef3ea;
+  background: $suave;
   color: $tinta;
   font: inherit;
   font-size: 0.9rem;
@@ -159,7 +159,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   cursor: pointer;
   svg { width: 60px; height: 44px; flex: none; }
   &:hover { background: $celeste; }
-  &[aria-pressed='true'] { background: $tinta; color: #fff; }
+  &[aria-pressed='true'] { background: $tinta; color: $sobre-tinta; }
 }
 
 /* ---------- jugadores ---------- */
@@ -173,7 +173,7 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   padding: 0.5rem 0.6rem;
   border: 0;
   border-radius: $radio-chico;
-  background: #eef3ea;
+  background: $suave;
   color: $tinta;
   font: inherit;
   text-align: left;
@@ -182,19 +182,19 @@ button.campo__puesto { cursor: pointer; touch-action: none; }
   touch-action: pan-x;
   user-select: none;
   -webkit-user-select: none;
-  .escudo { background: $tinta; color: #fff; }
+  .escudo { background: $tinta; color: $sobre-tinta; }
   &:hover { background: $celeste; }
-  &[aria-pressed='true'] { background: $celeste; .escudo { background: $acento; } }
+  &[aria-pressed='true'] { background: $celeste; .escudo { background: $acento; color: #fff; } }
 }
 .suplente__datos { min-width: 0; font-size: 0.8rem; line-height: 1.3; > * { display: block; overflow-wrap: anywhere; } strong { font-size: 0.95rem; } }
 .suplente--no {
   background: $peligro-suave;
   cursor: not-allowed;
   touch-action: auto;
-  .escudo { background: #d9b8b4; color: $tinta; img { filter: grayscale(1); opacity: 0.6; } }
+  .escudo { background: $peligro-gris; color: $tinta; img { filter: grayscale(1); opacity: 0.6; } }
   &:hover { background: $peligro-suave; }
 }
-.suplente__faltas { color: #a5300d; font-weight: 600; }
+.suplente__faltas { color: $acento-texto; font-weight: 600; }
 .suplente__motivo { color: $peligro; font-weight: 600; }
 
 @media (min-width: $tablet) {

@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#c9eff1" />
+    <script>
+      // Va acá, y no en React, para que la página no aparezca un instante en claro.
+      // Usa lo último que se eligió o, si nunca se eligió, la preferencia del sistema.
+      (function () {
+        var tema = null
+        try { tema = localStorage.getItem('tema') } catch (e) {}
+        if (tema !== 'claro' && tema !== 'oscuro') tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
+        document.documentElement.dataset.tema = tema
+      })()
+    </script>
     <title>TeamTrack</title>
     <link rel="icon" href="/img/teamtrack-logo-sm.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

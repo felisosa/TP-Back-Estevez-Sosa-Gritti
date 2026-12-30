@@ -21,4 +21,4 @@
   > * { display: block; }
   span { color: $tinta-suave; font-size: 0.85rem; }
 }
-.opcion--justificado[aria-pressed='true'] { background: $tinta; }
+.opcion--justificado[aria-pressed='true'] { background: $tinta; color: $sobre-tinta; }

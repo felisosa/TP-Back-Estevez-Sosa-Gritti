@@ -1,18 +1,34 @@
-// Paleta: cielo, césped y tarjetas blancas. El naranja se usa solo para destacar.
-$tinta: #171c10;
-$tinta-suave: #596052;
-$linea: #e4e8de;
-$tarjeta: #ffffff;
-$cielo: #c9eff1;
-$claro: #e6efdc;
-$celeste: #d3e6e4;
-$barra: #7fb5b0;
+// Colores: cada nombre apunta a una variable CSS, que cambia según el tema.
+// Los valores de cada tema están en temas.scss.
+$tinta: var(--tinta);
+$tinta-fuerte: var(--tinta-fuerte);
+$sobre-tinta: var(--sobre-tinta);
+$tinta-suave: var(--tinta-suave);
+$linea: var(--linea);
+$borde-campo: var(--borde-campo);
+$tarjeta: var(--tarjeta);
+$suave: var(--suave);
+$cielo: var(--cielo);
+$horizonte: var(--horizonte);
+$claro: var(--claro);
+$celeste: var(--celeste);
+$celeste-fuerte: var(--celeste-fuerte);
+$barra: var(--barra);
+$acento-suave: var(--acento-suave);
+$acento-texto: var(--acento-texto);
+$peligro: var(--peligro);
+$peligro-suave: var(--peligro-suave);
+$peligro-medio: var(--peligro-medio);
+$peligro-gris: var(--peligro-gris);
+$ok: var(--ok);
+$ok-suave: var(--ok-suave);
+$sombra: var(--sombra);
+
+// Iguales en los dos temas: fondos que siempre llevan texto blanco
 $acento: #d9441a;
-$acento-suave: #fde6dd;
-$peligro: #b3261e;
-$peligro-suave: #fbe9e7;
-$ok: #2f6b2f;
-$ok-suave: #e5f2df;
+$peligro-fondo: #b3261e;
+$ok-fondo: #2f6b2f;
+$noche: #171c10;
 
 $radio: 24px;
 $radio-chico: 12px;
